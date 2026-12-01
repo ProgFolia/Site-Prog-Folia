@@ -166,6 +166,11 @@
                 class="w-full py-4 rounded-xl bg-gradient-to-r from-trance-neonPink via-trance-uvPurple to-trance-neonCyan text-white font-psy font-bold text-xs uppercase tracking-wider shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all">
           Liberar Acesso ao Site
         </button>
+
+        <button type="button" onclick="backToSecretAbadaPage()"
+                class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white text-xs font-mono transition-colors">
+          <i class="fa-solid fa-arrow-left mr-1.5"></i> Voltar para o Cadastro de Abadá
+        </button>
       </form>
 
       <div class="pt-2 border-t border-white/10 text-[10.5px] text-gray-500 font-mono">
@@ -271,9 +276,9 @@
             <span id="secretAbadaBtnText">CONFIRMAR CADASTRO DO ABADÁ</span>
           </button>
 
-          <button type="button" onclick="closeSecretAbadaPage()"
-                  class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white text-xs font-mono transition-colors">
-            <i class="fa-solid fa-arrow-left mr-1.5"></i> Voltar para a tela de senha
+          <button type="button" onclick="openMaintenanceGateFromAbada()"
+                  class="w-full py-2 rounded-xl text-gray-500 hover:text-gray-300 text-[11px] font-mono transition-colors flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-lock text-[10px]"></i> Acesso Restrito (Organização)
           </button>
         </div>
       </form>
@@ -288,14 +293,14 @@
           <p class="text-xs text-gray-300">Seus dados para o abadá 2027 foram registrados com sucesso.</p>
         </div>
         <div id="secretAbadaReceipt" class="p-4 rounded-2xl bg-black/50 border border-white/10 text-left text-xs font-mono text-gray-300 space-y-1.5"></div>
-        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+        <div class="flex flex-col gap-2.5 pt-2">
           <button type="button" onclick="resetSecretAbadaForm()"
-                  class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-psy font-bold text-xs uppercase tracking-wider transition-all">
-            Novo Cadastro
+                  class="w-full py-3.5 rounded-xl bg-gradient-to-r from-trance-neonPink to-trance-uvPurple text-white font-psy font-bold text-xs uppercase tracking-wider transition-all hover:scale-[1.01]">
+            Fazer Novo Cadastro
           </button>
-          <button type="button" onclick="closeSecretAbadaPage()"
-                  class="flex-1 py-3 rounded-xl bg-gradient-to-r from-trance-neonPink to-trance-uvPurple text-white font-psy font-bold text-xs uppercase tracking-wider transition-all">
-            Sair
+          <button type="button" onclick="openMaintenanceGateFromAbada()"
+                  class="w-full py-2 rounded-xl text-gray-500 hover:text-gray-300 text-[11px] font-mono transition-colors flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-lock text-[10px]"></i> Acesso Restrito (Organização)
           </button>
         </div>
       </div>
@@ -1956,7 +1961,7 @@
       SECRET_ABADA_PASSWORD: "abada2027",
 
       // Integração com Google Sheets (Apps Script Webhook)
-      GOOGLE_SHEETS_URL: localStorage.getItem('progfolia_google_sheets_url_v2') || "https://script.google.com/macros/s/AKfycby4qWW_KKuE8KQ6Pghr1mnoW2cyqFQwwxD0nWgv-3m8MZVIHS4LXIrm-KHNy3jDdYJa3A/exec",
+      GOOGLE_SHEETS_URL: localStorage.getItem('progfolia_google_sheets_url_v2') || "https://script.google.com/macros/s/AKfycbxystSad2cm1cKB21IHW32dHHqQMD49tUQFhdRyJ5oFITNiSHFXNZU6mn1-DMtUcY-vEg/exec",
 
       // Endpoint da API Serverless (Cloudflare Pages Function para Mercado Pago)
       API_CHECKOUT_ENDPOINT: "/api/create-preference",
@@ -3557,18 +3562,41 @@
     function checkMaintenanceGate() {
       const isUnlocked = sessionStorage.getItem('progfolia_gate_unlocked') === 'true';
       const gate = document.getElementById('maintenanceGate');
+      const abadaPage = document.getElementById('secretAbadaPage');
 
       if (CONFIG.MAINTENANCE_MODE && !isUnlocked) {
-        if (gate) {
-          gate.classList.remove('hidden');
-          document.body.classList.add('overflow-hidden');
-        }
+        // Abre diretamente a tela de cadastro de abadá mantendo o site bloqueado
+        if (gate) gate.classList.add('hidden');
+        if (abadaPage) abadaPage.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
       } else {
-        if (gate) {
-          gate.classList.add('hidden');
-          document.body.classList.remove('overflow-hidden');
+        if (gate) gate.classList.add('hidden');
+        if (abadaPage) abadaPage.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    function openMaintenanceGateFromAbada() {
+      const gate = document.getElementById('maintenanceGate');
+      const abadaPage = document.getElementById('secretAbadaPage');
+      if (abadaPage) abadaPage.classList.add('hidden');
+      if (gate) {
+        gate.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        const input = document.getElementById('gatePasswordInput');
+        if (input) {
+          input.value = "";
+          input.focus();
         }
       }
+    }
+
+    function backToSecretAbadaPage() {
+      const gate = document.getElementById('maintenanceGate');
+      const abadaPage = document.getElementById('secretAbadaPage');
+      const err = document.getElementById('gatePasswordError');
+      if (err) err.classList.add('hidden');
+      if (gate) gate.classList.add('hidden');
+      if (abadaPage) abadaPage.classList.remove('hidden');
     }
 
     function handleGateUnlock(event) {
@@ -3581,6 +3609,8 @@
         if (err) err.classList.add('hidden');
         sessionStorage.setItem('progfolia_gate_unlocked', 'true');
         const gate = document.getElementById('maintenanceGate');
+        const abadaPage = document.getElementById('secretAbadaPage');
+        if (abadaPage) abadaPage.classList.add('hidden');
         if (gate) {
           gate.classList.add('opacity-0', 'pointer-events-none');
           setTimeout(() => {
@@ -3592,7 +3622,7 @@
       } else if (enteredPass.toLowerCase() === CONFIG.SECRET_ABADA_PASSWORD.toLowerCase()) {
         if (err) err.classList.add('hidden');
         if (input) input.value = "";
-        openSecretAbadaPage();
+        backToSecretAbadaPage();
         showToast("Cadastro Liberado!", "Preencha seus dados para o Abadá 2027.");
       } else {
         if (err) err.classList.remove('hidden');
@@ -3615,10 +3645,7 @@
     }
 
     function closeSecretAbadaPage() {
-      const page = document.getElementById('secretAbadaPage');
-      if (page) {
-        page.classList.add('hidden');
-      }
+      openMaintenanceGateFromAbada();
       resetSecretAbadaForm();
     }
 
