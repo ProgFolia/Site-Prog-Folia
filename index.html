@@ -198,8 +198,8 @@
         <h2 class="font-psy font-black text-2xl sm:text-3xl text-white">
           CADASTRO DE <span class="text-trance-solarGold">ABADÁ</span>
         </h2>
-        <p class="text-xs text-gray-300 font-light">
-          Preencha seus dados abaixo para registrar sua reserva de abadá do <strong>Prog Folia 2027</strong>.
+        <p class="text-xs text-gray-300 font-light leading-relaxed">
+          Preencha seus dados abaixo, para reservar seu abadá oficial do <strong>Prog Folia 2027</strong>! <span class="text-trance-solarGold font-bold">(PREÇO ESPECIAL SOMENTE PARA QUEM CADASTRAR)</span>
         </p>
       </div>
 
@@ -1952,7 +1952,7 @@
       SECRET_ABADA_PASSWORD: "abada2027",
 
       // Integração com Google Sheets (Apps Script Webhook)
-      GOOGLE_SHEETS_URL: localStorage.getItem('progfolia_google_sheets_url_v2') || "https://script.google.com/macros/s/AKfycby4qWW_KKuE8KQ6Pghr1mnoW2cyqFQwwxD0nWgv-3m8MZVIHS4LXIrm-KHNy3jDdYJa3A/exec",
+      GOOGLE_SHEETS_URL: localStorage.getItem('progfolia_google_sheets_url_v2') || "https://script.google.com/macros/s/AKfycbxystSad2cm1cKB21IHW32dHHqQMD49tUQFhdRyJ5oFITNiSHFXNZU6mn1-DMtUcY-vEg/exec",
 
       // Endpoint da API Serverless (Cloudflare Pages Function para Mercado Pago)
       API_CHECKOUT_ENDPOINT: "/api/create-preference",
@@ -3816,13 +3816,21 @@
             sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Envio transmitido para a planilha</div>`;
           }
         } catch (err) {
-          // Fallback no-cors caso o navegador/iframe bloqueie a leitura da resposta do redirecionamento do Google
+          // Fallback via GET (sempre aceito pelo Google Apps Script mesmo em navegadores restritivos)
           try {
-            await fetch(CONFIG.GOOGLE_SHEETS_URL, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: payload
+            const params = new URLSearchParams({
+              action: 'vip_abada',
+              nome: registro.nome,
+              email: registro.email,
+              whatsapp: registro.whatsapp,
+              quantidade: String(registro.quantidade),
+              tamanho: registro.tamanho,
+              dataRegistro: registro.dataRegistro
+            });
+            const separator = CONFIG.GOOGLE_SHEETS_URL.includes('?') ? '&' : '?';
+            await fetch(`${CONFIG.GOOGLE_SHEETS_URL}${separator}${params.toString()}`, {
+              method: 'GET',
+              mode: 'no-cors'
             });
             sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Enviado para a planilha (modo compatível)</div>`;
           } catch (fallbackErr) {
