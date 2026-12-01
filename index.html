@@ -171,6 +171,11 @@
                 class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white text-xs font-mono transition-colors">
           <i class="fa-solid fa-arrow-left mr-1.5"></i> Voltar para o Cadastro de Abadá
         </button>
+
+        <button type="button" id="btnOpenHashSetup" onclick="openHashGeneratorModal()"
+                class="hidden w-full py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-mono transition-colors">
+          <i class="fa-solid fa-shield-halved mr-1.5"></i> Configurar Hashes SHA-256 das Senhas
+        </button>
       </form>
 
       <div class="pt-2 border-t border-white/10 text-[10.5px] text-gray-500 font-mono">
@@ -180,7 +185,7 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- PÁGINA SECRETA DE CADASTRO DE ABADÁ (SENHA: abada2027) -->
+  <!-- PÁGINA EXCLUSIVA DE CADASTRO DE ABADÁ -->
   <!-- ========================================================================= -->
   <div id="secretAbadaPage" class="fixed inset-0 z-[100001] bg-trance-black flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto hidden">
     <!-- Nebulosas Cósmicas de Fundo -->
@@ -1926,11 +1931,60 @@
   </div>
 
   <!-- ========================================================================= -->
+  <!-- MODAL GERADOR DE HASH SHA-256 (ATALHO: CTRL + SHIFT + H) -->
+  <!-- ========================================================================= -->
+  <div id="hashGeneratorModal" class="fixed inset-0 z-[100050] bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md bg-trance-dark border-2 border-trance-neonCyan/50 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-trance-neonCyan/15 border border-trance-neonCyan/40 text-trance-neonCyan flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="font-psy font-bold text-xs sm:text-sm text-white uppercase tracking-wider">Gerador SHA-256</h3>
+            <p class="text-[10px] text-gray-400 font-mono">Criptografia local (100% no seu navegador)</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeHashGeneratorModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-gray-300 leading-relaxed">
+        Digite uma senha abaixo para gerar o código <strong>SHA-256</strong> correspondente e cole o resultado no bloco <code class="text-trance-neonCyan">CONFIG</code> do <code class="text-trance-neonCyan">index.html</code>:
+      </p>
+
+      <div class="space-y-3">
+        <input type="text" id="hashGeneratorInput" oninput="updateGeneratedHashPreview()" placeholder="Digite a senha desejada..."
+               class="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/20 text-white text-sm font-mono focus:outline-none focus:border-trance-neonCyan">
+
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-psy uppercase tracking-wider text-gray-400">Hash SHA-256 Gerado:</label>
+          <div class="flex gap-2">
+            <input type="text" id="hashGeneratorOutput" readonly placeholder="O hash aparecerá aqui..."
+                   class="w-full px-3 py-2.5 rounded-xl bg-black/80 border border-white/10 text-trance-solarGold font-mono text-[11px] select-all">
+            <button type="button" onclick="copyGeneratedHash()"
+                    class="px-4 py-2.5 rounded-xl bg-trance-neonCyan hover:bg-trance-neonCyan/90 text-trance-black font-psy font-bold text-xs uppercase shrink-0">
+              Copiar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[10px] text-gray-500 font-mono">
+        Dica: você pode reabrir este gerador a qualquer momento apertando <strong>Ctrl + Shift + H</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
   <!-- JAVASCRIPT: ENGINE DE ÁUDIO, ESTOQUE, SORTEIO & CHECKOUT MERCADO PAGO -->
   <!-- ========================================================================= -->
   <script>
     const CONFIG = {
-      ADMIN_PIN: "progzito1602",
+      // Hashes SHA-256 das senhas (nenhuma senha fica legível no código-fonte)
+      // Use o gerador integrado (Ctrl + Shift + H) para gerar e colar seus hashes abaixo:
+      ADMIN_PIN_HASH: "COLE_AQUI_O_HASH_DO_PIN_ADMIN",
       CUSTOM_SIZE_FEE: 10,
       ABADA_KIT_ADDON_FEE: 18,
       ORGANIZER_WHATSAPP: "5527988138664",
@@ -1946,10 +2000,10 @@
         kit: { name: "Kit Completo (Copo + Tirante + Porta Copo)", price: 25, tag: "Combo Oficial", icon: "fa-box-open" }
       },
 
-      // Controle de Acesso e Manutenção por Senha
+      // Controle de Acesso e Manutenção por Senha (Protegido com SHA-256)
       MAINTENANCE_MODE: true,
-      SITE_PASSWORD: "dinoodinossauro",
-      SECRET_ABADA_PASSWORD: "abada2027",
+      SITE_PASSWORD_HASH: "COLE_AQUI_O_HASH_DA_SENHA_SITE",
+      SECRET_ABADA_PASSWORD_HASH: "COLE_AQUI_O_HASH_DA_SENHA_ABADA",
 
       // Integração com Google Sheets (Apps Script Webhook)
       GOOGLE_SHEETS_URL: localStorage.getItem('progfolia_google_sheets_url_v2') || "https://script.google.com/macros/s/AKfycbxystSad2cm1cKB21IHW32dHHqQMD49tUQFhdRyJ5oFITNiSHFXNZU6mn1-DMtUcY-vEg/exec",
@@ -1966,168 +2020,202 @@
       SALES_END_DATE: new Date('2026-12-25T23:59:59-03:00')
     };
 
-    function getTotalSalesCount() {
-      const stored = localStorage.getItem('progfolia_total_sales_2027');
-      return stored !== null ? parseInt(stored, 10) : 0;
+    // =========================================================================
+    // MOTOR DE CRIPTOGRAFIA SHA-256 (WEB CRYPTO + FALLBACK OFFLINE)
+    // =========================================================================
+    async function sha256(message) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const msgBuffer = new TextEncoder().encode(message);
+          const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_) {}
+      return sha256Fallback(message);
     }
 
-    // Variáveis globais em memória sincronizadas com a Planilha do Google
+    function sha256Fallback(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      const utf8 = unescape(encodeURIComponent(ascii));
+      let result = '';
+      const words = [];
+      const asciiBitLength = utf8.length * 8;
+
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+
+      let padded = utf8 + '\x80';
+      while (padded.length % 64 - 56) padded += '\x00';
+      for (let i = 0; i < padded.length; i++) {
+        const j = padded.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = (asciiBitLength);
+
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ ((~e) & hash[6]))
+            + k[i]
+            + (w[i] = (i < 16) ? w[i] : (
+                w[i - 16]
+                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                + w[i - 7]
+                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0
+            );
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function openHashGeneratorModal() {
+      const modal = document.getElementById('hashGeneratorModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        const inp = document.getElementById('hashGeneratorInput');
+        if (inp) inp.focus();
+      }
+    }
+
+    function closeHashGeneratorModal() {
+      const modal = document.getElementById('hashGeneratorModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function updateGeneratedHashPreview() {
+      const input = document.getElementById('hashGeneratorInput');
+      const output = document.getElementById('hashGeneratorOutput');
+      if (!input || !output) return;
+      const val = input.value.trim();
+      output.value = val ? await sha256(val) : "";
+    }
+
+    function copyGeneratedHash() {
+      const output = document.getElementById('hashGeneratorOutput');
+      if (!output || !output.value) return;
+      output.select();
+      output.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast("Hash Copiado!", "Cole o código SHA-256 no objeto CONFIG do index.html.");
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        openHashGeneratorModal();
+      }
+    });
+
+    // =========================================================================
+    // ESTADO GLOBAL, CONTROLE DE LOTES, ADMIN & SINCRONIZAÇÃO GOOGLE SHEETS
+    // =========================================================================
+    let isAdminLoggedIn = localStorage.getItem('progfolia_admin_logged_in') === 'true';
     let remoteLotteryList = [];
     let remoteOrdersList = [];
     let pendingDeleteCpf = null;
+    let isPlaying = false;
+    let isMuted = false;
 
-    function getLotteryEntriesCount() {
-      return remoteLotteryList.length || (JSON.parse(localStorage.getItem('progfolia_registered_cpfs') || '[]').length);
-    }
-
-    // Sincroniza os dados do sorteio e das vendas com a Planilha Google em qualquer dispositivo
-    async function syncDataFromGoogleSheets(showNotification = false) {
-      if (!CONFIG.GOOGLE_SHEETS_URL || !CONFIG.GOOGLE_SHEETS_URL.startsWith('http')) return;
-      const iconSorteio = document.getElementById('syncSheetsIcon');
-      const iconOrders = document.getElementById('syncOrdersIcon');
-      if (iconSorteio) iconSorteio.classList.add('animate-spin');
-      if (iconOrders) iconOrders.classList.add('animate-spin');
-
-      try {
-        const response = await fetch(CONFIG.GOOGLE_SHEETS_URL);
-        if (response.ok) {
-          const data = await response.json();
-          if (data && Array.isArray(data.list)) {
-            remoteLotteryList = data.list;
-            localStorage.setItem('progfolia_registered_cpfs', JSON.stringify(remoteLotteryList));
-            
-            const countEl = document.getElementById('adminSorteioCountDisplay');
-            if (countEl) countEl.innerText = `${remoteLotteryList.length} participantes`;
-            renderSorteioList();
-          }
-
-          if (data && Array.isArray(data.orders)) {
-            remoteOrdersList = data.orders;
-            localStorage.setItem('progfolia_orders_list', JSON.stringify(remoteOrdersList));
-
-            // Recalcula o total de abadás vendidos para o controle de lote
-            const totalAbadasSold = remoteOrdersList.reduce((acc, order) => {
-              const abadasInOrder = (order.items || []).reduce((sum, item) => {
-                return (!item.productType || item.productType === 'abada') ? sum + (item.quantity || 1) : sum;
-              }, 0);
-              return acc + abadasInOrder;
-            }, 0);
-
-            if (totalAbadasSold > getTotalSalesCount()) {
-              localStorage.setItem('progfolia_total_sales_2027', totalAbadasSold);
-              updatePriceDisplay();
-            }
-
-            const ordersCountEl = document.getElementById('adminOrdersCountDisplay');
-            if (ordersCountEl) ordersCountEl.innerText = `${remoteOrdersList.length} pedidos`;
-            renderOrdersList();
-          }
-
-          if (showNotification) {
-            showToast("Sincronizado", `Dados atualizados: ${remoteLotteryList.length} inscritos e ${remoteOrdersList.length} pedidos!`);
-          }
-        }
-      } catch (err) {
-        console.warn("Falha ao sincronizar com a planilha:", err);
-      } finally {
-        if (iconSorteio) iconSorteio.classList.remove('animate-spin');
-        if (iconOrders) iconOrders.classList.remove('animate-spin');
-      }
-    }
-
-    // Alias de compatibilidade
-    function syncSorteioFromGoogleSheets(showNotification = false) {
-      return syncDataFromGoogleSheets(showNotification);
-    }
-
-    function generateRandomLotteryCode() {
-      // Gera um número da sorte cósmico aleatório de 6 dígitos (100000 a 999999)
-      const randomDigits = Math.floor(100000 + Math.random() * 900000);
-      return {
-        numeric: randomDigits,
-        formatted: `#PROG-${randomDigits}`
-      };
+    function getTotalSalesCount() {
+      const localCount = parseInt(localStorage.getItem('progfolia_total_sales_2027') || '0', 10) || 0;
+      const orders = getOrdersList();
+      const abadasFromOrders = orders.reduce((sum, ord) => {
+        if (!Array.isArray(ord.items) || ord.items.length === 0) return sum;
+        const abadasInOrder = ord.items.reduce((s, item) => {
+          return (!item.productType || item.productType === 'abada') ? s + (Number(item.quantity) || 0) : s;
+        }, 0);
+        return sum + abadasInOrder;
+      }, 0);
+      return Math.max(localCount, abadasFromOrders);
     }
 
     function getCurrentLot() {
-      const totalSales = getTotalSalesCount();
       const now = new Date();
+      const salesCount = getTotalSalesCount();
+      const isClosed = now > CONFIG.SALES_END_DATE;
 
-      if (now > CONFIG.SALES_END_DATE) {
+      if (salesCount >= CONFIG.FIRST_LOT_MAX_SALES) {
         return {
-          id: 'producao',
-          price: CONFIG.SECOND_LOT_PRICE,
-          name: "Lote Encerrado",
-          label: "STATUS DE PEDIDOS:",
-          badge: "⏳ PEDIDOS FECHADOS PARA FABRICAÇÃO",
-          titleTag: "EM PRODUÇÃO",
-          subtitle: "Pedidos encerrados em 25/12 para confecção oficial.",
-          nextText: "Todos os pedidos foram para fabricação dia 26/12",
-          isClosed: true
-        };
-      }
-
-      if (totalSales >= CONFIG.FIRST_LOT_MAX_SALES) {
-        return {
-          id: 2,
-          price: CONFIG.SECOND_LOT_PRICE,
           name: "2º Lote",
+          price: CONFIG.SECOND_LOT_PRICE,
           label: "VALOR 2º LOTE:",
           badge: "🔥 2º LOTE OFICIAL",
           titleTag: "2º LOTE",
-          subtitle: "2º Lote oficial aberto! Garanta o seu antes do encerramento para produção.",
-          nextText: "Pedidos encerram dia 25/12 para fabricação em 26/12",
-          isClosed: false
+          subtitle: "Garanta já o seu abadá oficial no 2º Lote!",
+          nextText: "Lote Final Vigente (R$ 70,00)",
+          isClosed
         };
       }
 
+      const remaining = Math.max(0, CONFIG.FIRST_LOT_MAX_SALES - salesCount);
       return {
-        id: 1,
-        price: CONFIG.FIRST_LOT_PRICE,
         name: "1º Lote",
+        price: CONFIG.FIRST_LOT_PRICE,
         label: "VALOR 1º LOTE:",
         badge: "🔥 1º LOTE OFICIAL",
         titleTag: "1º LOTE",
-        subtitle: "Garanta já o seu abadá oficial no 1º Lote antes da virada para o 2º Lote!",
-        nextText: `2º Lote: R$ ${CONFIG.SECOND_LOT_PRICE},00 (após ${CONFIG.FIRST_LOT_MAX_SALES} vendas)`,
-        isClosed: false
+        subtitle: "Garanta já o seu abadá oficial no 1º Lote antes da virada de lote!",
+        nextText: `2º Lote: R$ ${CONFIG.SECOND_LOT_PRICE},00 (faltam ${remaining} un.)`,
+        isClosed
       };
     }
 
-    function enterExperience(withAudio) {
-      const splash = document.getElementById('splashScreen');
-      if (splash) {
-        splash.classList.add('splash-exit');
-        setTimeout(() => {
-          splash.style.display = 'none';
-        }, 850);
-      }
-
-      const bgVid = document.getElementById('bgLoopVideo');
-      if (bgVid && bgVid.paused) {
-        bgVid.play().catch(() => {});
-      }
-
-      if (withAudio) {
-        playAudio();
-      }
+    function updateAdminVisibility() {
+      const adminContainer = document.getElementById('adminLotInfoContainer');
+      const publicContainer = document.getElementById('publicLotBadgeContainer');
+      if (adminContainer) adminContainer.classList.toggle('hidden', !isAdminLoggedIn);
+      if (publicContainer) publicContainer.classList.toggle('hidden', isAdminLoggedIn);
     }
-
-    // =========================================================================
-    // ADMIN
-    // =========================================================================
-    let isAdminLoggedIn = localStorage.getItem('progfolia_admin_logged_in') === 'true';
 
     function openAdminModal() {
       const modal = document.getElementById('adminModal');
       if (!modal) return;
       modal.classList.remove('hidden');
-
       if (isAdminLoggedIn) {
         showAdminDashboard();
       } else {
         document.getElementById('adminLoginForm').classList.remove('hidden');
         document.getElementById('adminDashboard').classList.add('hidden');
+        const pinInput = document.getElementById('adminPinInput');
+        if (pinInput) {
+          pinInput.value = "";
+          pinInput.focus();
+        }
       }
     }
 
@@ -2136,9 +2224,38 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    function handleAdminLogin() {
+    function showAdminDashboard() {
+      const loginForm = document.getElementById('adminLoginForm');
+      const dashboard = document.getElementById('adminDashboard');
+      if (loginForm) loginForm.classList.add('hidden');
+      if (dashboard) dashboard.classList.remove('hidden');
+
+      const salesCount = getTotalSalesCount();
+      const orders = getOrdersList();
+      const currentLot = getCurrentLot();
+      const sorteioList = remoteLotteryList.length > 0
+        ? remoteLotteryList
+        : JSON.parse(localStorage.getItem('progfolia_registered_cpfs') || '[]');
+
+      const salesEl = document.getElementById('adminSalesCountDisplay');
+      const ordersEl = document.getElementById('adminOrdersCountDisplay');
+      const lotEl = document.getElementById('adminCurrentLotDisplay');
+      const sorteioEl = document.getElementById('adminSorteioCountDisplay');
+      const sheetInput = document.getElementById('adminGoogleSheetUrlInput');
+      const sheetLink = document.getElementById('adminOpenSheetLink');
+
+      if (salesEl) salesEl.innerText = `${salesCount} un.`;
+      if (ordersEl) ordersEl.innerText = `${orders.length} pedido(s)`;
+      if (lotEl) lotEl.innerText = `${currentLot.name} (R$ ${currentLot.price})`;
+      if (sorteioEl) sorteioEl.innerText = `${sorteioList.length} participante(s)`;
+      if (sheetInput) sheetInput.value = CONFIG.GOOGLE_SHEETS_URL || "";
+      if (sheetLink) sheetLink.href = CONFIG.GOOGLE_SHEETS_URL || "#";
+    }
+
+    async function handleAdminLogin() {
       const pin = document.getElementById('adminPinInput').value.trim();
-      if (pin === CONFIG.ADMIN_PIN) {
+      const pinHash = await sha256(pin);
+      if (pinHash === CONFIG.ADMIN_PIN_HASH) {
         isAdminLoggedIn = true;
         localStorage.setItem('progfolia_admin_logged_in', 'true');
         showAdminDashboard();
@@ -2152,111 +2269,125 @@
     function handleAdminLogout() {
       isAdminLoggedIn = false;
       localStorage.removeItem('progfolia_admin_logged_in');
-      document.getElementById('adminLoginForm').classList.remove('hidden');
-      document.getElementById('adminDashboard').classList.add('hidden');
       updateAdminVisibility();
-      showToast("Sessão Encerrada", "Você saiu da área de administração.");
-    }
-
-    function showAdminDashboard() {
-      document.getElementById('adminLoginForm').classList.add('hidden');
-      document.getElementById('adminDashboard').classList.remove('hidden');
-      const totalSales = getTotalSalesCount();
-      const currentLot = getCurrentLot();
-      const lotteryCount = getLotteryEntriesCount();
-      const ordersCount = getOrdersList().length;
-
-      document.getElementById('adminSalesCountDisplay').innerText = `${totalSales} un.`;
-      const ordersCountEl = document.getElementById('adminOrdersCountDisplay');
-      if (ordersCountEl) ordersCountEl.innerText = `${ordersCount} pedidos`;
-      document.getElementById('adminCurrentLotDisplay').innerText = `${currentLot.name} (R$ ${currentLot.price.toFixed(0)})`;
-      document.getElementById('adminSorteioCountDisplay').innerText = `${lotteryCount} participantes`;
-
-      const sheetInput = document.getElementById('adminGoogleSheetUrlInput');
-      const sheetLink = document.getElementById('adminOpenSheetLink');
-      if (sheetInput) sheetInput.value = CONFIG.GOOGLE_SHEETS_URL;
-      if (sheetLink) {
-        if (CONFIG.GOOGLE_SHEETS_URL) {
-          sheetLink.href = CONFIG.GOOGLE_SHEETS_URL;
-          sheetLink.classList.remove('opacity-40', 'pointer-events-none');
-        } else {
-          sheetLink.href = "#";
-          sheetLink.classList.add('opacity-40', 'pointer-events-none');
-        }
-      }
+      closeAdminModal();
+      showToast("Sessão Encerrada", "Você saiu do painel administrativo.");
     }
 
     function saveAdminSheetUrl() {
       const input = document.getElementById('adminGoogleSheetUrlInput');
-      const val = input ? input.value.trim() : "";
-      CONFIG.GOOGLE_SHEETS_URL = val;
-      localStorage.setItem('progfolia_google_sheets_url_v2', val);
-      showToast("Configuração Salva", "URL do Google Sheets atualizada!");
-      showAdminDashboard();
-    }
-
-    function handleAdminResetLotteryData() {
-      localStorage.removeItem('progfolia_registered_cpfs');
-      localStorage.removeItem('progfolia_user_registered_ticket');
-      localStorage.removeItem('progfolia_last_lottery_num');
-
-      // Restaura o formulário do sorteio para o estado inicial
-      const form = document.getElementById('sorteioForm');
-      const result = document.getElementById('sorteioResult');
-      const notice = document.getElementById('sorteioAlreadyRegisteredNotice');
-      const hint = document.getElementById('cpfValidationHint');
-
-      if (form) {
-        form.reset();
-        form.classList.remove('hidden');
+      if (!input) return;
+      const newUrl = input.value.trim();
+      if (!newUrl || !newUrl.startsWith('http')) {
+        showToast("URL Inválida", "Informe um link válido do Google Apps Script.", false);
+        return;
       }
-      if (result) result.classList.add('hidden');
-      if (notice) notice.classList.add('hidden');
-      if (hint) hint.classList.add('hidden');
-
-      showAdminDashboard();
-      showToast("Base Resetada", "Todos os cadastros e CPFs de teste foram removidos!");
+      CONFIG.GOOGLE_SHEETS_URL = newUrl;
+      localStorage.setItem('progfolia_google_sheets_url_v2', newUrl);
+      const sheetLink = document.getElementById('adminOpenSheetLink');
+      if (sheetLink) sheetLink.href = newUrl;
+      showToast("URL Salva!", "Integração com a Planilha Google atualizada.");
+      syncDataFromGoogleSheets(true);
     }
 
-    function updateAdminVisibility() {
-      const adminContainer = document.getElementById('adminLotInfoContainer');
-      const publicContainer = document.getElementById('publicLotBadgeContainer');
+    async function syncDataFromGoogleSheets(showFeedback = false) {
+      if (!CONFIG.GOOGLE_SHEETS_URL || !CONFIG.GOOGLE_SHEETS_URL.startsWith('http')) return;
+      const syncIcon1 = document.getElementById('syncSheetsIcon');
+      const syncIcon2 = document.getElementById('syncOrdersIcon');
+      if (syncIcon1) syncIcon1.classList.add('animate-spin');
+      if (syncIcon2) syncIcon2.classList.add('animate-spin');
 
-      if (isAdminLoggedIn) {
-        if (adminContainer) adminContainer.classList.remove('hidden');
-        if (publicContainer) publicContainer.classList.add('hidden');
+      try {
+        const resp = await fetch(CONFIG.GOOGLE_SHEETS_URL, { method: 'GET', redirect: 'follow' });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.status === 'success') {
+            if (Array.isArray(data.list)) {
+              remoteLotteryList = data.list;
+              localStorage.setItem('progfolia_registered_cpfs', JSON.stringify(data.list));
+            }
+            if (Array.isArray(data.orders)) {
+              remoteOrdersList = data.orders;
+              localStorage.setItem('progfolia_orders_list', JSON.stringify(data.orders));
+            }
+            updatePriceDisplay();
+            if (isAdminLoggedIn) {
+              showAdminDashboard();
+              renderSorteioList();
+              renderOrdersList();
+            }
+            if (showFeedback) {
+              showToast("Sincronizado!", "Dados atualizados diretamente da Planilha Google.");
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Sincronização com Google Sheets indisponível no momento:", err);
+        if (showFeedback) {
+          showToast("Aviso", "Não foi possível sincronizar agora. Usando cache local.", false);
+        }
+      } finally {
+        if (syncIcon1) syncIcon1.classList.remove('animate-spin');
+        if (syncIcon2) syncIcon2.classList.remove('animate-spin');
+      }
+    }
+
+    function syncSorteioFromGoogleSheets(showFeedback = false) {
+      return syncDataFromGoogleSheets(showFeedback);
+    }
+
+    function generateRandomLotteryCode() {
+      const numeric = Math.floor(100000 + Math.random() * 900000);
+      return {
+        numeric,
+        formatted: `#PROG-${numeric}`
+      };
+    }
+
+    // =========================================================================
+    // SPLASH SCREEN & ENGINE DE ÁUDIO
+    // =========================================================================
+    function enterExperience(withSound) {
+      const splash = document.getElementById('splashScreen');
+      if (splash) {
+        splash.classList.add('splash-exit');
+        setTimeout(() => {
+          splash.style.display = 'none';
+        }, 850);
+      }
+
+      if (withSound) {
+        playAudio();
       } else {
-        if (adminContainer) adminContainer.classList.add('hidden');
-        if (publicContainer) publicContainer.classList.remove('hidden');
+        setAudioStatus("Silenciado");
       }
-    }
 
-    // =========================================================================
-    // ENGINE DE ÁUDIO
-    // =========================================================================
-    let isPlaying = false;
-    let isMuted = false;
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.6 }
+      });
+    }
 
     function setAudioStatus(text) {
-      const el = document.getElementById('audioStatusText');
-      if (el) el.innerText = text;
+      const statusEl = document.getElementById('audioStatusText');
+      if (statusEl) statusEl.innerText = text;
     }
 
     function playAudio() {
       const audioElement = document.getElementById('bgAudio');
       if (!audioElement) return;
-
-      setAudioStatus("Carregando...");
+      audioElement.volume = 0.65;
       const playPromise = audioElement.play();
       if (playPromise !== undefined) {
         playPromise.then(() => {
           isPlaying = true;
           updateAudioUI(true);
-          setAudioStatus("No ar");
+          setAudioStatus("Tocando...");
         }).catch(() => {
           isPlaying = false;
           updateAudioUI(false);
-          setAudioStatus("Aguardando");
+          setAudioStatus("Clique no play");
         });
       }
     }
@@ -3568,6 +3699,18 @@
       const isUnlocked = sessionStorage.getItem('progfolia_gate_unlocked') === 'true';
       const gate = document.getElementById('maintenanceGate');
       const abadaPage = document.getElementById('secretAbadaPage');
+      const hashSetupBtn = document.getElementById('btnOpenHashSetup');
+
+      // Exibe o botão auxiliar de configuração apenas enquanto houver hash pendente
+      const needsHashSetup = [
+        CONFIG.SITE_PASSWORD_HASH,
+        CONFIG.ADMIN_PIN_HASH,
+        CONFIG.SECRET_ABADA_PASSWORD_HASH
+      ].some(h => !h || h.startsWith('COLE_'));
+
+      if (hashSetupBtn) {
+        hashSetupBtn.classList.toggle('hidden', !needsHashSetup);
+      }
 
       if (CONFIG.MAINTENANCE_MODE && !isUnlocked) {
         // Abre diretamente a tela de cadastro de abadá mantendo o site bloqueado
@@ -3604,13 +3747,16 @@
       if (abadaPage) abadaPage.classList.remove('hidden');
     }
 
-    function handleGateUnlock(event) {
+    async function handleGateUnlock(event) {
       event.preventDefault();
       const input = document.getElementById('gatePasswordInput');
       const err = document.getElementById('gatePasswordError');
       const enteredPass = input ? input.value.trim() : "";
 
-      if (enteredPass === CONFIG.SITE_PASSWORD) {
+      const enteredHash = await sha256(enteredPass);
+      const enteredLowerHash = await sha256(enteredPass.toLowerCase());
+
+      if (enteredHash === CONFIG.SITE_PASSWORD_HASH) {
         if (err) err.classList.add('hidden');
         sessionStorage.setItem('progfolia_gate_unlocked', 'true');
         const gate = document.getElementById('maintenanceGate');
@@ -3624,7 +3770,7 @@
           }, 350);
         }
         showToast("Acesso Liberado!", "Bem-vindo ao Prog Folia 2027.");
-      } else if (enteredPass.toLowerCase() === CONFIG.SECRET_ABADA_PASSWORD.toLowerCase()) {
+      } else if (enteredLowerHash === CONFIG.SECRET_ABADA_PASSWORD_HASH) {
         if (err) err.classList.add('hidden');
         if (input) input.value = "";
         backToSecretAbadaPage();
@@ -3638,6 +3784,8 @@
       }
     }
 
+    // =========================================================================
+    // PÁGINA EXCLUSIVA DE CADASTRO DE ABADÁ
     // =========================================================================
     // PÁGINA SECRETA DE CADASTRO DE ABADÁ (SENHA: abada2027)
     // =========================================================================
