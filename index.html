@@ -499,7 +499,7 @@
         <a href="#trajeto" class="mobile-nav-link py-2 border-b border-white/5 hover:text-trance-neonCyan">Trajeto em 2027 Vitória - ES</a>
         <a href="#lineup" class="mobile-nav-link py-2 border-b border-white/5 hover:text-trance-neonCyan">Line-Up & Vertentes</a>
         <a href="#abadas" class="mobile-nav-link py-2 border-b border-white/5 text-trance-solarGold flex items-center justify-between">
-          <span>Abadás Oficiais (Pré-Venda R$ 55)</span>
+          <span id="mobileMenuAbadaLabel">Abadás Oficiais (1º Lote R$ 60)</span>
           <span class="text-[10px] px-2 py-0.5 rounded-full bg-trance-neonPink/20 text-trance-neonPink border border-trance-neonPink/40 font-bold">Lote Limitado</span>
         </a>
         <a href="#sorteio" class="mobile-nav-link py-2 border-b border-white/5 hover:text-trance-neonCyan">Sorteio Memento Vivere</a>
@@ -781,7 +781,7 @@
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
           <a href="#abadas" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-psy font-bold text-sm tracking-wider uppercase bg-gradient-to-r from-trance-neonPink via-trance-uvPurple to-trance-neonCyan text-white shadow-2xl hover:scale-105 active:scale-95 transition-transform flex items-center justify-center gap-3 glow-pink">
             <i class="fa-solid fa-shirt text-lg"></i>
-            <span id="heroAbadaPrice">GARANTIR ABADÁ • PRÉ-VENDA (R$ 55)</span>
+            <span id="heroAbadaPrice">GARANTIR ABADÁ • 1º LOTE (R$ 60)</span>
           </a>
           <a href="#trajeto" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-sm uppercase tracking-wider bg-white/10 hover:bg-white/15 border border-white/20 text-white backdrop-blur-md transition-all flex items-center justify-center gap-2">
             <i class="fa-solid fa-map-location-dot text-trance-neonCyan"></i>
@@ -917,10 +917,10 @@
     <section id="abadas" class="py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       <div class="text-center max-w-3xl mx-auto mb-14 space-y-3">
         <h2 id="abadaSectionTitle" class="font-psy font-black text-3xl sm:text-5xl text-white">
-          ABADÁ OFICIAL • <span class="text-trance-solarGold">PRÉ-VENDA</span>
+          ABADÁ OFICIAL • <span class="text-trance-solarGold">1º LOTE</span>
         </h2>
         <p id="abadaSectionSubtitle" class="text-gray-300 text-sm sm:text-base">
-          Garanta já o seu abadá oficial com valor promocional exclusivo de lançamento!
+          Garanta já o seu abadá oficial no 1º Lote antes da virada de lote!
         </p>
       </div>
 
@@ -928,7 +928,7 @@
         
         <!-- BADGE DO TOPO -->
         <div id="lotBadgeDisplay" class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-5 py-1.5 rounded-full bg-gradient-to-r from-trance-neonPink to-trance-solarGold text-trance-black font-psy font-black text-[11px] uppercase tracking-wider shadow-lg whitespace-nowrap">
-          ⚡ PRÉ-VENDA PROMOCIONAL
+          🔥 1º LOTE OFICIAL
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-2">
@@ -1050,10 +1050,10 @@
 
             <div class="flex items-baseline justify-between pb-4 border-b border-white/10">
               <div>
-                <span class="text-xs text-gray-400 uppercase font-psy" id="lotLabelDisplay">VALOR PRÉ-VENDA:</span>
+                <span class="text-xs text-gray-400 uppercase font-psy" id="lotLabelDisplay">VALOR 1º LOTE:</span>
                 <div class="flex items-baseline gap-1 mt-0.5">
                   <span class="text-sm font-bold text-gray-400">R$</span>
-                  <span class="font-psy font-black text-4xl text-trance-solarGold" id="currentPriceDisplay">55</span>
+                  <span class="font-psy font-black text-4xl text-trance-solarGold" id="currentPriceDisplay">60</span>
                   <span class="text-xs text-gray-400">,00</span>
                 </div>
               </div>
@@ -1063,13 +1063,13 @@
                   <i class="fa-solid fa-user-shield text-[9px]"></i> <span>Admin Ativo</span>
                 </div>
                 <span class="text-xs text-trance-neonCyan font-bold uppercase tracking-wider block" id="nextLotTitleDisplay">PRÓXIMO LOTE</span>
-                <span class="text-xs text-gray-400 font-mono" id="nextLotInfoDisplay">1º Lote: R$ 65,00 (após 60 vendas ou a partir de 02/12)</span>
+                <span class="text-xs text-gray-400 font-mono" id="nextLotInfoDisplay">2º Lote: R$ 70,00 (após 50 vendas)</span>
               </div>
 
               <div id="publicLotBadgeContainer" class="text-right">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-trance-neonCyan/10 border border-trance-neonCyan/30 text-trance-neonCyan text-[11px] font-bold uppercase tracking-wider font-psy">
                   <span class="w-1.5 h-1.5 rounded-full bg-trance-neonPink animate-ping"></span>
-                  Lote Promocional
+                  <span id="publicLotBadgeText">1º Lote Aberto</span>
                 </span>
               </div>
             </div>
@@ -1142,7 +1142,7 @@
             <div class="pt-2 space-y-3">
               <div class="flex items-center justify-between text-xs text-gray-300">
                 <span>Seleção Atual: <strong class="text-trance-neonCyan" id="summarySizeDisplay">M (1x)</strong></span>
-                <span>Subtotal Deste Item: <strong class="text-trance-solarGold font-psy text-base" id="summaryTotalDisplay">R$ 55,00</strong></span>
+                <span>Subtotal Deste Item: <strong class="text-trance-solarGold font-psy text-base" id="summaryTotalDisplay">R$ 60,00</strong></span>
               </div>
 
               <div class="flex flex-col sm:flex-row gap-2.5">
@@ -1587,7 +1587,7 @@
           <h4 class="font-psy font-bold text-white text-xs uppercase tracking-wider">Circuito</h4>
           <ul class="space-y-2 text-xs">
             <li><a href="#trajeto" class="hover:text-trance-neonCyan transition-colors">Trajeto em 2027 Vitória - ES</a></li>
-            <li><a href="#abadas" class="hover:text-trance-neonCyan transition-colors">Pré-Venda de Abadás</a></li>
+            <li><a href="#abadas" class="hover:text-trance-neonCyan transition-colors">Lotes de Abadás</a></li>
             <li><a href="#sorteio" class="hover:text-trance-neonCyan transition-colors">Sorteio Memento Vivere</a></li>
             <li><a href="#imprensa" class="hover:text-trance-neonCyan transition-colors">Imprensa & Criadores</a></li>
             <li><a href="#patrocinio" class="hover:text-trance-solarGold transition-colors">Apoio e Patrocínio</a></li>
@@ -1671,7 +1671,7 @@
           </div>
           <div class="flex justify-between">
             <span>Lote Vigente:</span>
-            <strong id="adminCurrentLotDisplay" class="text-trance-solarGold">Pré-Venda (R$ 55)</strong>
+            <strong id="adminCurrentLotDisplay" class="text-trance-solarGold">1º Lote (R$ 60)</strong>
           </div>
           <div class="flex justify-between border-t border-white/10 pt-2">
             <span>Inscritos no Sorteio:</span>
@@ -1958,13 +1958,12 @@
       API_CHECKOUT_ENDPOINT: "/api/create-preference",
 
       // Regras de Lotes e Preços
-      PRE_SALE_PRICE: 55,
-      FIRST_LOT_PRICE: 65,
-      PRE_SALE_MAX_SALES: 60,
+      FIRST_LOT_PRICE: 60,
+      SECOND_LOT_PRICE: 70,
+      FIRST_LOT_MAX_SALES: 50,
 
-      // Datas de Transição (Horário de Brasília GMT-3)
-      PRE_SALE_END_DATE: new Date('2026-12-01T23:59:59-03:00'),
-      FIRST_LOT_END_DATE: new Date('2026-12-25T23:59:59-03:00')
+      // Data limite de pedidos para fabricação (Horário de Brasília GMT-3)
+      SALES_END_DATE: new Date('2026-12-25T23:59:59-03:00')
     };
 
     function getTotalSalesCount() {
@@ -2054,10 +2053,10 @@
       const totalSales = getTotalSalesCount();
       const now = new Date();
 
-      if (now > CONFIG.FIRST_LOT_END_DATE) {
+      if (now > CONFIG.SALES_END_DATE) {
         return {
           id: 'producao',
-          price: CONFIG.FIRST_LOT_PRICE,
+          price: CONFIG.SECOND_LOT_PRICE,
           name: "Lote Encerrado",
           label: "STATUS DE PEDIDOS:",
           badge: "⏳ PEDIDOS FECHADOS PARA FABRICAÇÃO",
@@ -2068,29 +2067,29 @@
         };
       }
 
-      if (totalSales >= CONFIG.PRE_SALE_MAX_SALES || now > CONFIG.PRE_SALE_END_DATE) {
+      if (totalSales >= CONFIG.FIRST_LOT_MAX_SALES) {
         return {
-          id: 1,
-          price: CONFIG.FIRST_LOT_PRICE,
-          name: "1º Lote",
-          label: "VALOR 1º LOTE:",
-          badge: "🔥 1º LOTE OFICIAL",
-          titleTag: "1º LOTE",
-          subtitle: "1º Lote oficial aberto!",
+          id: 2,
+          price: CONFIG.SECOND_LOT_PRICE,
+          name: "2º Lote",
+          label: "VALOR 2º LOTE:",
+          badge: "🔥 2º LOTE OFICIAL",
+          titleTag: "2º LOTE",
+          subtitle: "2º Lote oficial aberto! Garanta o seu antes do encerramento para produção.",
           nextText: "Pedidos encerram dia 25/12 para fabricação em 26/12",
           isClosed: false
         };
       }
 
       return {
-        id: 0,
-        price: CONFIG.PRE_SALE_PRICE,
-        name: "Pré-Venda",
-        label: "VALOR PRÉ-VENDA:",
-        badge: "⚡ PRÉ-VENDA PROMOCIONAL",
-        titleTag: "PRÉ-VENDA",
-        subtitle: "Garanta já o seu abadá oficial com valor promocional exclusivo de pré-venda!",
-        nextText: `1º Lote: R$ ${CONFIG.FIRST_LOT_PRICE},00 (após 60 vendas ou a partir de 02/12)`,
+        id: 1,
+        price: CONFIG.FIRST_LOT_PRICE,
+        name: "1º Lote",
+        label: "VALOR 1º LOTE:",
+        badge: "🔥 1º LOTE OFICIAL",
+        titleTag: "1º LOTE",
+        subtitle: "Garanta já o seu abadá oficial no 1º Lote antes da virada para o 2º Lote!",
+        nextText: `2º Lote: R$ ${CONFIG.SECOND_LOT_PRICE},00 (após ${CONFIG.FIRST_LOT_MAX_SALES} vendas)`,
         isClosed: false
       };
     }
@@ -2434,9 +2433,24 @@
       document.getElementById('nextLotInfoDisplay').innerText = currentLot.nextText;
       document.getElementById('heroAbadaPrice').innerText = `GARANTIR ABADÁ • ${currentLot.name.toUpperCase()} (R$ ${currentLot.price.toFixed(0)})`;
 
+      const mobileLabelEl = document.getElementById('mobileMenuAbadaLabel');
+      if (mobileLabelEl) {
+        mobileLabelEl.innerText = `Abadás Oficiais (${currentLot.name} R$ ${currentLot.price.toFixed(0)})`;
+      }
+
+      const publicBadgeEl = document.getElementById('publicLotBadgeText');
+      if (publicBadgeEl) {
+        publicBadgeEl.innerText = currentLot.isClosed ? "Pedidos Encerrados" : `${currentLot.name} Aberto`;
+      }
+
       const sectionTitleEl = document.getElementById('abadaSectionTitle');
       if (sectionTitleEl) {
         sectionTitleEl.innerHTML = `ABADÁ OFICIAL • <span class="text-trance-solarGold">${currentLot.titleTag}</span>`;
+      }
+
+      const sectionSubtitleEl = document.getElementById('abadaSectionSubtitle');
+      if (sectionSubtitleEl) {
+        sectionSubtitleEl.innerText = currentLot.subtitle;
       }
 
       document.getElementById('summaryTotalDisplay').innerText = `R$ ${totalItem.toFixed(2).replace('.', ',')}`;
