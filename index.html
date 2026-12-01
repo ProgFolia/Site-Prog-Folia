@@ -209,64 +209,55 @@
           <label class="block text-xs font-psy font-bold uppercase tracking-wider text-gray-300 mb-1.5">
             Nome Completo <span class="text-trance-neonPink">*</span>:
           </label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400">
-              <i class="fa-regular fa-user"></i>
-            </span>
-            <input type="text" id="secretAbadaNome" required placeholder="Digite seu nome completo"
-                   class="w-full pl-10 pr-4 py-3 rounded-xl bg-black/60 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-trance-neonCyan text-sm">
-          </div>
+          <input type="text" id="secretAbadaNome" required placeholder="Digite seu nome completo"
+                 class="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-trance-neonCyan text-sm">
         </div>
 
-        <div>
-          <label class="block text-xs font-psy font-bold uppercase tracking-wider text-gray-300 mb-1.5">
-            E-mail <span class="text-trance-neonPink">*</span>:
-          </label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400">
-              <i class="fa-regular fa-envelope"></i>
-            </span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-psy font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+              E-mail <span class="text-trance-neonPink">*</span>:
+            </label>
             <input type="email" id="secretAbadaEmail" required placeholder="seu@email.com"
-                   class="w-full pl-10 pr-4 py-3 rounded-xl bg-black/60 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-trance-neonCyan text-sm">
+                   class="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-trance-neonCyan text-sm">
           </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-psy font-bold uppercase tracking-wider text-gray-300 mb-1.5">
-            WhatsApp (com DDD) <span class="text-trance-neonPink">*</span>:
-          </label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400">
-              <i class="fa-brands fa-whatsapp text-green-400"></i>
-            </span>
+          <div>
+            <label class="block text-xs font-psy font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+              WhatsApp <span class="text-trance-neonPink">*</span>:
+            </label>
             <input type="tel" id="secretAbadaWhatsapp" required placeholder="(27) 99999-9999"
-                   class="w-full pl-10 pr-4 py-3 rounded-xl bg-black/60 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-trance-neonCyan text-sm font-mono">
+                   class="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-trance-neonCyan text-sm font-mono">
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-psy font-bold uppercase tracking-wider text-gray-300 mb-1.5">
-            Tamanho do Abadá <span class="text-trance-neonPink">*</span>:
+            Quantidade de Abadás <span class="text-trance-neonPink">*</span>:
           </label>
-          <select id="secretAbadaTamanho" required onchange="toggleSecretCustomSize(this.value)"
-                  class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-white focus:outline-none focus:border-trance-neonCyan text-sm font-semibold">
-            <option value="" disabled selected>Selecione o tamanho...</option>
-            <option value="PP">PP</option>
-            <option value="P">P</option>
-            <option value="M">M</option>
-            <option value="G">G</option>
-            <option value="GG">GG</option>
-            <option value="G1">G1</option>
-            <option value="Outro">Outro tamanho (especificar)</option>
-          </select>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-black/60 border border-white/15">
+            <span class="text-xs text-gray-400 pl-2">Quantas unidades deseja reservar?</span>
+            <div class="flex items-center gap-2 bg-trance-dark/80 p-1 rounded-lg border border-white/10">
+              <button type="button" onclick="changeSecretAbadaQty(-1)" aria-label="Diminuir quantidade"
+                      class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-white flex items-center justify-center font-bold active:scale-90 transition-all">
+                <i class="fa-solid fa-minus text-xs"></i>
+              </button>
+              <span id="secretAbadaQtyDisplay" class="font-psy font-black text-base text-trance-solarGold w-8 text-center">1</span>
+              <button type="button" onclick="changeSecretAbadaQty(1)" aria-label="Aumentar quantidade"
+                      class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-white flex items-center justify-center font-bold active:scale-90 transition-all">
+                <i class="fa-solid fa-plus text-xs"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div id="secretCustomSizeContainer" class="hidden">
-          <label class="block text-xs font-psy font-bold uppercase tracking-wider text-trance-solarGold mb-1.5">
-            Qual tamanho você precisa? <span class="text-trance-neonPink">*</span>
+        <div>
+          <label class="block text-xs font-psy font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+            Tamanho(s) do(s) Abadá(s) <span class="text-trance-neonPink">*</span>:
           </label>
-          <input type="text" id="secretAbadaCustomSize" placeholder="Ex: G2, G3, Infantil 12..."
-                 class="w-full px-4 py-3 rounded-xl bg-black/60 border border-trance-solarGold/50 text-white placeholder-gray-500 focus:outline-none focus:border-trance-solarGold text-sm">
+          <div id="secretAbadaSizesContainer" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+            <!-- Linhas de tamanho renderizadas dinamicamente conforme a quantidade -->
+          </div>
         </div>
 
         <div class="pt-2 space-y-2.5">
@@ -3636,6 +3627,9 @@
     // =========================================================================
     // PÁGINA SECRETA DE CADASTRO DE ABADÁ (SENHA: abada2027)
     // =========================================================================
+    let secretAbadaQty = 1;
+    let secretAbadaSelections = [{ size: "", custom: "" }];
+
     function openSecretAbadaPage() {
       const page = document.getElementById('secretAbadaPage');
       if (page) {
@@ -3649,35 +3643,89 @@
       resetSecretAbadaForm();
     }
 
-    function toggleSecretCustomSize(val) {
-      const container = document.getElementById('secretCustomSizeContainer');
-      const customInput = document.getElementById('secretAbadaCustomSize');
-      if (!container || !customInput) return;
+    function changeSecretAbadaQty(delta) {
+      const next = secretAbadaQty + delta;
+      if (next < 1 || next > 20) return;
+      secretAbadaQty = next;
 
-      if (val === 'Outro') {
-        container.classList.remove('hidden');
-        customInput.required = true;
-        customInput.focus();
-      } else {
-        container.classList.add('hidden');
-        customInput.required = false;
-        customInput.value = "";
+      while (secretAbadaSelections.length < secretAbadaQty) {
+        secretAbadaSelections.push({ size: "", custom: "" });
       }
+      if (secretAbadaSelections.length > secretAbadaQty) {
+        secretAbadaSelections = secretAbadaSelections.slice(0, secretAbadaQty);
+      }
+
+      renderSecretAbadaSizeRows();
+    }
+
+    function updateSecretAbadaRowSize(index, val) {
+      if (!secretAbadaSelections[index]) return;
+      secretAbadaSelections[index].size = val;
+      if (val !== 'Outro') {
+        secretAbadaSelections[index].custom = "";
+      }
+      renderSecretAbadaSizeRows();
+    }
+
+    function updateSecretAbadaRowCustom(index, val) {
+      if (!secretAbadaSelections[index]) return;
+      secretAbadaSelections[index].custom = val;
+    }
+
+    function renderSecretAbadaSizeRows() {
+      const qtyDisplay = document.getElementById('secretAbadaQtyDisplay');
+      const container = document.getElementById('secretAbadaSizesContainer');
+      if (qtyDisplay) qtyDisplay.innerText = secretAbadaQty;
+      if (!container) return;
+
+      const sizes = ['PP', 'P', 'M', 'G', 'GG', 'G1', 'Outro'];
+      let html = '';
+
+      secretAbadaSelections.forEach((item, idx) => {
+        const optionsHtml = sizes.map(s => {
+          const label = s === 'Outro' ? 'Outro tamanho (especificar)' : s;
+          const selected = item.size === s ? 'selected' : '';
+          return `<option value="${s}" ${selected}>${label}</option>`;
+        }).join('');
+
+        const customFieldHtml = item.size === 'Outro' ? `
+          <input type="text" required value="${(item.custom || '').replace(/"/g, '&quot;')}"
+                 oninput="updateSecretAbadaRowCustom(${idx}, this.value)"
+                 placeholder="Especifique o tamanho (Ex: G2, G3, Infantil 12...)"
+                 class="w-full mt-2 px-3.5 py-2.5 rounded-xl bg-black/60 border border-trance-solarGold/50 text-white placeholder-gray-500 focus:outline-none focus:border-trance-solarGold text-xs">
+        ` : '';
+
+        html += `
+          <div class="p-3 rounded-xl bg-black/40 border border-white/10">
+            <div class="flex items-center gap-2.5">
+              ${secretAbadaQty > 1 ? `<span class="px-2 py-1 rounded-lg bg-trance-neonCyan/15 border border-trance-neonCyan/30 text-trance-neonCyan font-psy font-bold text-[10px] shrink-0">Abadá #${idx + 1}</span>` : ''}
+              <select required onchange="updateSecretAbadaRowSize(${idx}, this.value)"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-black/80 border border-white/15 text-white focus:outline-none focus:border-trance-neonCyan text-sm font-semibold">
+                <option value="" disabled ${!item.size ? 'selected' : ''}>Selecione o tamanho...</option>
+                ${optionsHtml}
+              </select>
+            </div>
+            ${customFieldHtml}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
     }
 
     function resetSecretAbadaForm() {
       const form = document.getElementById('secretAbadaForm');
       const success = document.getElementById('secretAbadaSuccess');
-      const customContainer = document.getElementById('secretCustomSizeContainer');
-      const customInput = document.getElementById('secretAbadaCustomSize');
+
+      secretAbadaQty = 1;
+      secretAbadaSelections = [{ size: "", custom: "" }];
 
       if (form) {
         form.reset();
         form.classList.remove('hidden');
       }
       if (success) success.classList.add('hidden');
-      if (customContainer) customContainer.classList.add('hidden');
-      if (customInput) customInput.required = false;
+      renderSecretAbadaSizeRows();
     }
 
     async function handleSecretAbadaSubmit(event) {
@@ -3686,14 +3734,31 @@
       const nome = document.getElementById('secretAbadaNome').value.trim();
       const email = document.getElementById('secretAbadaEmail').value.trim();
       const whatsapp = document.getElementById('secretAbadaWhatsapp').value.trim();
-      const tamanhoSelect = document.getElementById('secretAbadaTamanho').value;
-      const customSize = document.getElementById('secretAbadaCustomSize').value.trim();
-      const tamanhoFinal = tamanhoSelect === 'Outro' ? `Outro (${customSize})` : tamanhoSelect;
 
-      if (!nome || !email || !whatsapp || !tamanhoSelect || (tamanhoSelect === 'Outro' && !customSize)) {
+      if (!nome || !email || !whatsapp) {
         showToast("Campos Obrigatórios", "Preencha todas as informações para continuar.", false);
         return;
       }
+
+      // Valida todos os tamanhos selecionados e agrupa por tamanho
+      const sizeCounts = {};
+      for (let i = 0; i < secretAbadaSelections.length; i++) {
+        const sel = secretAbadaSelections[i];
+        if (!sel.size) {
+          showToast("Tamanho Pendente", `Selecione o tamanho do Abadá #${i + 1}.`, false);
+          return;
+        }
+        if (sel.size === 'Outro' && !sel.custom.trim()) {
+          showToast("Especifique o Tamanho", `Informe qual tamanho você precisa para o Abadá #${i + 1}.`, false);
+          return;
+        }
+        const label = sel.size === 'Outro' ? `Outro (${sel.custom.trim()})` : sel.size;
+        sizeCounts[label] = (sizeCounts[label] || 0) + 1;
+      }
+
+      const tamanhoFinal = Object.entries(sizeCounts)
+        .map(([sz, count]) => `${count}x ${sz}`)
+        .join(', ');
 
       const btn = document.getElementById('btnSubmitSecretAbada');
       const btnText = document.getElementById('secretAbadaBtnText');
@@ -3708,6 +3773,7 @@
         nome,
         email,
         whatsapp,
+        quantidade: secretAbadaQty,
         tamanho: tamanhoFinal,
         dataRegistro: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
       };
@@ -3740,7 +3806,8 @@
           <div><strong class="text-trance-neonCyan">Nome:</strong> ${nome}</div>
           <div><strong class="text-trance-neonCyan">E-mail:</strong> ${email}</div>
           <div><strong class="text-trance-neonCyan">WhatsApp:</strong> ${whatsapp}</div>
-          <div><strong class="text-trance-solarGold">Tamanho do Abadá:</strong> ${tamanhoFinal}</div>
+          <div><strong class="text-trance-solarGold">Quantidade:</strong> ${secretAbadaQty} unidade(s)</div>
+          <div><strong class="text-trance-solarGold">Tamanho(s):</strong> ${tamanhoFinal}</div>
         `;
       }
 
@@ -3748,7 +3815,7 @@
       document.getElementById('secretAbadaSuccess').classList.remove('hidden');
 
       confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-      showToast("Cadastro Enviado!", `Abadá tamanho ${tamanhoFinal} registrado com sucesso.`);
+      showToast("Cadastro Enviado!", `${secretAbadaQty}x Abadá (${tamanhoFinal}) registrado com sucesso.`);
 
       btn.disabled = false;
       btn.classList.remove('opacity-75');
@@ -3758,6 +3825,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       checkMaintenanceGate();
+      renderSecretAbadaSizeRows();
       document.getElementById('pixKeyInput').value = CONFIG.PIX_KEY;
       document.getElementById('pixTitularDisplay').innerText = CONFIG.PIX_TITULAR;
       const waText = encodeURIComponent("Olá! Estou no site do Prog Folia e tenho dúvidas sobre o bloco de Carnaval.");
