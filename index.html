@@ -171,11 +171,6 @@
                 class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white text-xs font-mono transition-colors">
           <i class="fa-solid fa-arrow-left mr-1.5"></i> Voltar para o Cadastro de Abadá
         </button>
-
-        <button type="button" id="btnOpenHashSetup" onclick="openHashGeneratorModal()"
-                class="hidden w-full py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-mono transition-colors">
-          <i class="fa-solid fa-shield-halved mr-1.5"></i> Configurar Hashes SHA-256 das Senhas
-        </button>
       </form>
 
       <div class="pt-2 border-t border-white/10 text-[10.5px] text-gray-500 font-mono">
@@ -1976,15 +1971,13 @@
       </p>
     </div>
   </div>
-
-  <!-- ========================================================================= -->
+<!-- ========================================================================= -->
   <!-- JAVASCRIPT: ENGINE DE ÁUDIO, ESTOQUE, SORTEIO & CHECKOUT MERCADO PAGO -->
   <!-- ========================================================================= -->
   <script>
     const CONFIG = {
       // Hashes SHA-256 das senhas (nenhuma senha fica legível no código-fonte)
-      // Use o gerador integrado (Ctrl + Shift + H) para gerar e colar seus hashes abaixo:
-      ADMIN_PIN_HASH: "COLE_AQUI_O_HASH_DO_PIN_ADMIN",
+      ADMIN_PIN_HASH: "ef6d09216b951e982285c1b5734e187eee7c4a072737817bc611112d85e44001",
       CUSTOM_SIZE_FEE: 10,
       ABADA_KIT_ADDON_FEE: 18,
       ORGANIZER_WHATSAPP: "5527988138664",
@@ -2003,7 +1996,6 @@
       // Controle de Acesso e Manutenção por Senha (Protegido com SHA-256)
       MAINTENANCE_MODE: true,
       SITE_PASSWORD_HASH: "ef6d09216b951e982285c1b5734e187eee7c4a072737817bc611112d85e44001",
-      SECRET_ABADA_PASSWORD_HASH: "COLE_AQUI_O_HASH_DA_SENHA_ABADA",
 
       // Integração com Google Sheets (Apps Script Webhook)
       GOOGLE_SHEETS_URL: localStorage.getItem('progfolia_google_sheets_url_v2') || "https://script.google.com/macros/s/AKfycbxystSad2cm1cKB21IHW32dHHqQMD49tUQFhdRyJ5oFITNiSHFXNZU6mn1-DMtUcY-vEg/exec",
@@ -3699,18 +3691,6 @@
       const isUnlocked = sessionStorage.getItem('progfolia_gate_unlocked') === 'true';
       const gate = document.getElementById('maintenanceGate');
       const abadaPage = document.getElementById('secretAbadaPage');
-      const hashSetupBtn = document.getElementById('btnOpenHashSetup');
-
-      // Exibe o botão auxiliar de configuração apenas enquanto houver hash pendente
-      const needsHashSetup = [
-        CONFIG.SITE_PASSWORD_HASH,
-        CONFIG.ADMIN_PIN_HASH,
-        CONFIG.SECRET_ABADA_PASSWORD_HASH
-      ].some(h => !h || h.startsWith('COLE_'));
-
-      if (hashSetupBtn) {
-        hashSetupBtn.classList.toggle('hidden', !needsHashSetup);
-      }
 
       if (CONFIG.MAINTENANCE_MODE && !isUnlocked) {
         // Abre diretamente a tela de cadastro de abadá mantendo o site bloqueado
@@ -3754,7 +3734,6 @@
       const enteredPass = input ? input.value.trim() : "";
 
       const enteredHash = await sha256(enteredPass);
-      const enteredLowerHash = await sha256(enteredPass.toLowerCase());
 
       if (enteredHash === CONFIG.SITE_PASSWORD_HASH) {
         if (err) err.classList.add('hidden');
@@ -3770,11 +3749,6 @@
           }, 350);
         }
         showToast("Acesso Liberado!", "Bem-vindo ao Prog Folia 2027.");
-      } else if (enteredLowerHash === CONFIG.SECRET_ABADA_PASSWORD_HASH) {
-        if (err) err.classList.add('hidden');
-        if (input) input.value = "";
-        backToSecretAbadaPage();
-        showToast("Cadastro Liberado!", "Preencha seus dados para o Abadá 2027.");
       } else {
         if (err) err.classList.remove('hidden');
         if (input) {
@@ -3786,8 +3760,6 @@
 
     // =========================================================================
     // PÁGINA EXCLUSIVA DE CADASTRO DE ABADÁ
-    // =========================================================================
-    // PÁGINA SECRETA DE CADASTRO DE ABADÁ (SENHA: abada2027)
     // =========================================================================
     let secretAbadaQty = 1;
     let secretAbadaSelections = [{ size: "", custom: "" }];
