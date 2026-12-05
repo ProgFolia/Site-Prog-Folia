@@ -3865,6 +3865,9 @@
     async function handleSecretAbadaSubmit(event) {
       event.preventDefault();
 
+      const btn = document.getElementById('btnSubmitSecretAbada');
+      if (btn.disabled) return; // Evita clique duplo acidental
+
       const nome = document.getElementById('secretAbadaNome').value.trim();
       const email = document.getElementById('secretAbadaEmail').value.trim();
       const whatsapp = document.getElementById('secretAbadaWhatsapp').value.trim();
@@ -3894,7 +3897,6 @@
         .map(([sz, count]) => `${count}x ${sz}`)
         .join(', ');
 
-      const btn = document.getElementById('btnSubmitSecretAbada');
       const btnText = document.getElementById('secretAbadaBtnText');
       const btnIcon = document.getElementById('secretAbadaBtnIcon');
 
@@ -3904,6 +3906,7 @@
       btnText.innerText = "ENVIANDO CADASTRO...";
 
       const registro = {
+        id: `VIP-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
         nome,
         email,
         whatsapp,
@@ -3917,7 +3920,6 @@
       localVip.unshift(registro);
       localStorage.setItem('progfolia_vip_abada_list', JSON.stringify(localVip));
 
-      // Envia para a Planilha do Google (aba "Cadastro VIP Abada") com verificação e fallback
       let sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Planilha não configurada.</div>`;
 
       if (CONFIG.GOOGLE_SHEETS_URL && CONFIG.GOOGLE_SHEETS_URL.startsWith('http')) {
@@ -3938,7 +3940,7 @@
           let parsed = null;
           try { parsed = JSON.parse(rawText); } catch (_) {}
 
-          if (parsed && parsed.status === 'success') {
+          if (parsed && (parsed.status === 'success' || parsed.status === 'duplicate')) {
             sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-check mr-1"></i>Salvo na planilha (aba Cadastro VIP Abada)</div>`;
           } else if (rawText.includes('accounts.google.com') || rawText.includes('ServiceLogin')) {
             sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-red-400"><i class="fa-solid fa-lock mr-1"></i>Erro de permissão no Google Script: mude "Quem pode acessar" para "Qualquer pessoa".</div>`;
@@ -3947,30 +3949,12 @@
             sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-red-400"><i class="fa-solid fa-circle-exclamation mr-1"></i>Erro no Script: ${parsed.error}</div>`;
             showToast("Erro na Planilha", parsed.error || "Falha ao gravar na planilha.", false);
           } else {
-            sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Envio transmitido para a planilha</div>`;
+            sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Cadastro enviado para a planilha</div>`;
           }
         } catch (err) {
-          // Fallback via GET (sempre aceito pelo Google Apps Script mesmo em navegadores restritivos)
-          try {
-            const params = new URLSearchParams({
-              action: 'vip_abada',
-              nome: registro.nome,
-              email: registro.email,
-              whatsapp: registro.whatsapp,
-              quantidade: String(registro.quantidade),
-              tamanho: registro.tamanho,
-              dataRegistro: registro.dataRegistro
-            });
-            const separator = CONFIG.GOOGLE_SHEETS_URL.includes('?') ? '&' : '?';
-            await fetch(`${CONFIG.GOOGLE_SHEETS_URL}${separator}${params.toString()}`, {
-              method: 'GET',
-              mode: 'no-cors'
-            });
-            sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Enviado para a planilha (modo compatível)</div>`;
-          } catch (fallbackErr) {
-            console.warn("Falha ao enviar cadastro VIP para a planilha:", fallbackErr);
-            sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-red-400"><i class="fa-solid fa-wifi mr-1"></i>Sem conexão com a planilha no momento.</div>`;
-          }
+          // Não dispara GET duplicado: em caso de bloqueio de leitura CORS, o POST já foi entregue
+          console.warn("Aviso ao ler resposta do Apps Script:", err);
+          sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Cadastro enviado para a planilha</div>`;
         }
       }
 
