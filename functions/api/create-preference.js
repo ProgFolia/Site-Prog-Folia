@@ -208,7 +208,7 @@ export async function onRequestPost(context) {
 
     const origin = new URL(request.url).origin;
 
-    const preferencePayload = {
+  const preferencePayload = {
       items: mpItems,
       payer: payer,
       back_urls: {
@@ -218,7 +218,8 @@ export async function onRequestPost(context) {
       },
       auto_return: 'approved',
       statement_descriptor: 'PROGFOLIA',
-      external_reference: `PF-${Date.now()}`
+      external_reference: String(body.orderId || `PF-${Date.now()}`).slice(0, 64),
+      notification_url: `${origin}/api/mp-webhook`
     };
 
     const mpResponse = await fetch('https://api.mercadopago.com/checkout/preferences', {
