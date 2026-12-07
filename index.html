@@ -657,7 +657,7 @@
         <!-- Banner Explicativo de Métodos -->
         <div class="p-3.5 rounded-xl bg-sky-950/40 border border-sky-500/30 flex items-center gap-3 text-[11px] text-sky-200">
           <i class="fa-solid fa-shield-halved text-sky-400 text-lg shrink-0"></i>
-          <span>Você poderá escolher livremente entre <strong>PIX à vista</strong> (com aprovação imediata) ou <strong>Cartão de Crédito e Débito </strong>.</span>
+          <span>Você poderá escolher livremente entre <strong>PIX à vista</strong> (com aprovação imediata) ou <strong>Cartão de Crédito em até 12x</strong>.</span>
         </div>
 
         <!-- Bloco de Diagnóstico ou Mensagem da API -->
@@ -1971,6 +1971,7 @@
       </p>
     </div>
   </div>
+
   <!-- ========================================================================= -->
   <!-- MODAL DE RETORNO DO PAGAMENTO (MERCADO PAGO) -->
   <!-- ========================================================================= -->
@@ -2006,7 +2007,7 @@
       </div>
     </div>
   </div>
-<!-- ========================================================================= -->
+  <!-- ========================================================================= -->
   <!-- JAVASCRIPT: ENGINE DE ÁUDIO, ESTOQUE, SORTEIO & CHECKOUT MERCADO PAGO -->
   <!-- ========================================================================= -->
   <script>
@@ -2033,7 +2034,7 @@
       SITE_PASSWORD_HASH: "ef6d09216b951e982285c1b5734e187eee7c4a072737817bc611112d85e44001",
 
       // Integração com Google Sheets (Apps Script Webhook)
-      GOOGLE_SHEETS_URL: localStorage.getItem('progfolia_google_sheets_url_v2') || "https://script.google.com/macros/s/AKfycby4qWW_KKuE8KQ6Pghr1mnoW2cyqFQwwxD0nWgv-3m8MZVIHS4LXIrm-KHNy3jDdYJa3A/exec",
+      GOOGLE_SHEETS_URL: localStorage.getItem('progfolia_google_sheets_url_v2') || "https://script.google.com/macros/s/AKfycbxystSad2cm1cKB21IHW32dHHqQMD49tUQFhdRyJ5oFITNiSHFXNZU6mn1-DMtUcY-vEg/exec",
 
       // Endpoint da API Serverless (Cloudflare Pages Function para Mercado Pago)
       API_CHECKOUT_ENDPOINT: "/api/create-preference",
@@ -2152,12 +2153,16 @@
       output.value = val ? await sha256(val) : "";
     }
 
-    function copyGeneratedHash() {
+    async function copyGeneratedHash() {
       const output = document.getElementById('hashGeneratorOutput');
       if (!output || !output.value) return;
-      output.select();
-      output.setSelectionRange(0, 99999);
-      document.execCommand('copy');
+      try {
+        await navigator.clipboard?.writeText(output.value);
+      } catch (_) {
+        output.select();
+        output.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+      }
       showToast("Hash Copiado!", "Cole o código SHA-256 no objeto CONFIG do index.html.");
     }
 
@@ -2281,7 +2286,8 @@
 
     async function handleAdminLogin(event) {
       if (event) event.preventDefault();
-      const pin = document.getElementById('adminPinInput').value.trim();
+      const pinInput = document.getElementById('adminPinInput');
+      const pin = pinInput ? pinInput.value.trim() : "";
       const pinHash = await sha256(pin);
       if (pinHash === CONFIG.ADMIN_PIN_HASH) {
         isAdminLoggedIn = true;
@@ -2290,7 +2296,11 @@
         updateAdminVisibility();
         showToast("Admin Autenticado", "Acesso liberado às informações confidenciais.");
       } else {
-        showToast("PIN Incorreto", "A senha digitada está inválida.", false);
+        showToast("Senha Incorreta", "A senha digitada está inválida.", false);
+        if (pinInput) {
+          pinInput.value = "";
+          pinInput.focus();
+        }
       }
     }
 
@@ -2852,14 +2862,15 @@
     async function handleProceedPayment(event) {
       event.preventDefault();
 
+      const btn = document.getElementById('btnMainCheckout');
+      if (btn && btn.disabled) return;
+
       const name = document.getElementById('buyerName').value.trim();
       const phone = document.getElementById('buyerPhone').value.trim();
       const email = document.getElementById('buyerEmail').value.trim();
-      const btn = document.getElementById('btnMainCheckout');
       const btnText = document.getElementById('btnMainCheckoutText');
       const btnIcon = document.getElementById('btnCheckoutIcon');
       const errorBox = document.getElementById('checkoutApiError');
-      const errorMsg = document.getElementById('checkoutApiErrorMsg');
 
       if (errorBox) errorBox.classList.add('hidden');
 
@@ -2893,7 +2904,8 @@
         itemsSummary: itemsTextSummary,
         totalItems: totalItemsCount,
         totalAmount: totalAmount,
-        data: new Date().toLocaleString('pt-BR')
+        status: 'Aguardando Pagamento',
+        data: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
       };
       existingOrders.unshift(newOrder);
       remoteOrdersList.unshift(newOrder);
@@ -2904,6 +2916,7 @@
         try {
           await fetch(CONFIG.GOOGLE_SHEETS_URL, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'order',
@@ -2917,7 +2930,7 @@
 
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 7000);
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
 
         const response = await fetch(CONFIG.API_CHECKOUT_ENDPOINT, {
           method: 'POST',
@@ -2943,7 +2956,7 @@
           }
         }
 
-        // Se não houver backend ativo na prévia estática, redireciona para o WhatsApp de confirmação
+        // Fallback direto para o WhatsApp sem bloqueio de pop-up no celular
         const currentSales = getTotalSalesCount();
         localStorage.setItem('progfolia_total_sales_2027', currentSales + totalAbadasCount);
         let orderSummary = `*NOVO PEDIDO (${newOrder.id}) - PROG FOLIA 2027*\n`;
@@ -2959,21 +2972,21 @@
         orderSummary += `\n💰 *Total:* R$ ${totalAmount.toFixed(2)}`;
 
         const waUrl = `https://wa.me/${CONFIG.ORGANIZER_WHATSAPP}?text=${encodeURIComponent(orderSummary)}`;
-        showToast("Pedido Salvo!", "Abrindo WhatsApp para confirmação do pagamento.");
-        setTimeout(() => { window.open(waUrl, '_blank'); }, 600);
+        showToast("Pedido Salvo!", "Redirecionando para o WhatsApp para confirmação.");
         closeCheckoutModal();
         clearCart();
         updatePriceDisplay();
+        setTimeout(() => { window.location.href = waUrl; }, 500);
 
       } catch (err) {
-        // Redirecionamento alternativo via WhatsApp em caso de falha de conexão com a API
         const currentSales = getTotalSalesCount();
         localStorage.setItem('progfolia_total_sales_2027', currentSales + totalAbadasCount);
         let orderSummary = `*PEDIDO (${newOrder.id}) - PROG FOLIA 2027*\n👤 *Nome:* ${name}\n📱 *Tel:* ${phone}\n🛍️ *Itens:* ${itemsTextSummary}\n💰 *Total:* R$ ${totalAmount.toFixed(2)}`;
-        window.open(`https://wa.me/${CONFIG.ORGANIZER_WHATSAPP}?text=${encodeURIComponent(orderSummary)}`, '_blank');
+        const waUrl = `https://wa.me/${CONFIG.ORGANIZER_WHATSAPP}?text=${encodeURIComponent(orderSummary)}`;
         closeCheckoutModal();
         clearCart();
         updatePriceDisplay();
+        window.location.href = waUrl;
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-75');
@@ -3012,12 +3025,13 @@
       let filtered = orders;
       if (filterText.trim()) {
         const q = filterText.toLowerCase();
-        filtered = orders.filter(o => 
+        filtered = orders.filter(o =>
           (o.buyer && o.buyer.name && o.buyer.name.toLowerCase().includes(q)) ||
           (o.buyer && o.buyer.phone && o.buyer.phone.includes(q)) ||
           (o.buyer && o.buyer.email && o.buyer.email.toLowerCase().includes(q)) ||
           (o.id && o.id.toLowerCase().includes(q)) ||
-          (o.itemsSummary && o.itemsSummary.toLowerCase().includes(q))
+          (o.itemsSummary && o.itemsSummary.toLowerCase().includes(q)) ||
+          (o.status && o.status.toLowerCase().includes(q))
         );
       }
 
@@ -3037,7 +3051,7 @@
       }
 
       let html = "";
-      filtered.forEach((order, idx) => {
+      filtered.forEach((order) => {
         let itemsHtml = "";
         (order.items || []).forEach(item => {
           const isCustom = item.isCustom;
@@ -3064,12 +3078,27 @@
           `;
         });
 
+        const statusRaw = String(order.status || 'Aguardando Pagamento');
+        const statusLower = statusRaw.toLowerCase();
+        let statusClass = "bg-amber-500/20 border-amber-500/40 text-amber-300";
+        if (statusLower.includes('pago') || statusLower.includes('aprovado')) {
+          statusClass = "bg-emerald-500/20 border-emerald-500/40 text-emerald-300";
+        } else if (statusLower.includes('recusado') || statusLower.includes('cancelado') || statusLower.includes('estornado')) {
+          statusClass = "bg-red-500/20 border-red-500/40 text-red-300";
+        }
+
+        const methodTag = order.paymentMethod
+          ? `<span class="text-[10px] text-gray-400 font-mono">(${order.paymentMethod})</span>`
+          : '';
+
         html += `
           <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono text-[10px] font-bold">${order.id || 'PEDIDO'}</span>
                 <span class="font-bold text-xs text-white">${order.buyer ? order.buyer.name : 'Cliente'}</span>
+                <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${statusClass}">${statusRaw}</span>
+                ${methodTag}
               </div>
               <span class="font-psy font-black text-sm text-trance-solarGold">
                 R$ ${(Number(order.totalAmount) || 0).toFixed(2).replace('.', ',')}
@@ -3222,11 +3251,11 @@
           return;
         }
 
-        const cleanCpf = cpf.replace(/\D/g, '');
+        const cleanCpf = cpf.replace(/\D/g, '').padStart(11, '0');
         const localList = JSON.parse(localStorage.getItem('progfolia_registered_cpfs') || '[]');
         const allEntries = remoteLotteryList.length > 0 ? remoteLotteryList : localList;
 
-        if (allEntries.some(item => (item.cleanCpf || (item.cpf || '').replace(/\D/g, '')) === cleanCpf)) {
+        if (allEntries.some(item => (item.cleanCpf || (item.cpf || '').replace(/\D/g, '')).padStart(11, '0') === cleanCpf)) {
           if (hint) {
             hint.innerText = "Este CPF já possui um número da sorte cadastrado!";
             hint.classList.remove('hidden');
@@ -3258,6 +3287,7 @@
           if (CONFIG.GOOGLE_SHEETS_URL && CONFIG.GOOGLE_SHEETS_URL.startsWith('http')) {
             const resp = await fetch(CONFIG.GOOGLE_SHEETS_URL, {
               method: 'POST',
+              redirect: 'follow',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify(entryData)
             });
@@ -3352,7 +3382,7 @@
 
       let html = '';
       filtered.forEach(item => {
-        const cleanCpf = item.cleanCpf || (item.cpf || '').replace(/\D/g, '');
+        const cleanCpf = (item.cleanCpf || (item.cpf || '').replace(/\D/g, '')).padStart(11, '0');
         html += `
           <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
@@ -3407,13 +3437,13 @@
       const targetCpf = pendingDeleteCpf;
       closeDeleteConfirmModal();
 
-      remoteLotteryList = remoteLotteryList.filter(i => (i.cleanCpf || (i.cpf || '').replace(/\D/g, '')) !== targetCpf);
+      remoteLotteryList = remoteLotteryList.filter(i => (i.cleanCpf || (i.cpf || '').replace(/\D/g, '')).padStart(11, '0') !== targetCpf);
       const localList = JSON.parse(localStorage.getItem('progfolia_registered_cpfs') || '[]')
-        .filter(i => (i.cleanCpf || (i.cpf || '').replace(/\D/g, '')) !== targetCpf);
+        .filter(i => (i.cleanCpf || (i.cpf || '').replace(/\D/g, '')).padStart(11, '0') !== targetCpf);
       localStorage.setItem('progfolia_registered_cpfs', JSON.stringify(localList));
 
       const savedTicket = JSON.parse(localStorage.getItem('progfolia_user_registered_ticket') || 'null');
-      if (savedTicket && (savedTicket.cleanCpf || savedTicket.cpf.replace(/\D/g, '')) === targetCpf) {
+      if (savedTicket && (savedTicket.cleanCpf || savedTicket.cpf.replace(/\D/g, '')).padStart(11, '0') === targetCpf) {
         localStorage.removeItem('progfolia_user_registered_ticket');
         const notice = document.getElementById('sorteioAlreadyRegisteredNotice');
         const form = document.getElementById('sorteioForm');
@@ -3431,6 +3461,7 @@
         try {
           await fetch(CONFIG.GOOGLE_SHEETS_URL, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'delete', cpf: targetCpf })
           });
@@ -3606,12 +3637,16 @@
     // =========================================================================
     // UTILITÁRIOS DE NOTIFICAÇÃO, PIX, FAQ & MENU MOBILE
     // =========================================================================
-    function copyPixKey() {
+    async function copyPixKey() {
       const input = document.getElementById('pixKeyInput');
       if (!input) return;
-      input.select();
-      input.setSelectionRange(0, 99999);
-      document.execCommand('copy');
+      try {
+        await navigator.clipboard?.writeText(input.value);
+      } catch (_) {
+        input.select();
+        input.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+      }
       showToast("Chave PIX Copiada!", "Cole no aplicativo do seu banco para contribuir. Gratidão! 🩵");
     }
 
@@ -3801,19 +3836,6 @@
     let secretAbadaQty = 1;
     let secretAbadaSelections = [{ size: "", custom: "" }];
 
-    function openSecretAbadaPage() {
-      const page = document.getElementById('secretAbadaPage');
-      if (page) {
-        page.classList.remove('hidden');
-        document.body.classList.add('overflow-hidden');
-      }
-    }
-
-    function closeSecretAbadaPage() {
-      openMaintenanceGateFromAbada();
-      resetSecretAbadaForm();
-    }
-
     function changeSecretAbadaQty(delta) {
       const next = secretAbadaQty + delta;
       if (next < 1 || next > 20) return;
@@ -3903,7 +3925,7 @@
       event.preventDefault();
 
       const btn = document.getElementById('btnSubmitSecretAbada');
-      if (btn.disabled) return; // Evita clique duplo acidental
+      if (btn && btn.disabled) return; // Evita clique duplo acidental
 
       const nome = document.getElementById('secretAbadaNome').value.trim();
       const email = document.getElementById('secretAbadaEmail').value.trim();
@@ -4019,13 +4041,33 @@
       btnIcon.className = "fa-solid fa-shirt";
       btnText.innerText = "CONFIRMAR CADASTRO DO ABADÁ";
     }
-  // =========================================================================
-  // RETORNO DO MERCADO PAGO (?pagamento=sucesso | pendente | erro)
-  // =========================================================================
+
+    // =========================================================================
+    // RETORNO DO MERCADO PAGO (?pagamento=sucesso | pendente | erro)
+    // =========================================================================
     function checkPaymentReturnStatus() {
-      const params = new URLSearchParams(window.location.search);
-      const status = (params.get('pagamento') || '').toLowerCase();
-      if (!status || !['sucesso', 'pendente', 'erro'].includes(status)) return;
+      let rawQuery = window.location.search;
+      if (!rawQuery && window.location.hash.includes('?')) {
+        rawQuery = window.location.hash.slice(window.location.hash.indexOf('?'));
+      }
+
+      const params = new URLSearchParams(rawQuery);
+      const rawStatus = (params.get('pagamento') || '').trim().toLowerCase();
+
+      const statusMap = {
+        sucesso: 'sucesso',
+        approved: 'sucesso',
+        pendente: 'pendente',
+        pending: 'pendente',
+        in_process: 'pendente',
+        erro: 'erro',
+        error: 'erro',
+        failure: 'erro',
+        rejected: 'erro'
+      };
+
+      const status = statusMap[rawStatus];
+      if (!status) return;
 
       const modal = document.getElementById('paymentReturnModal');
       const card = document.getElementById('paymentReturnCard');
@@ -4040,7 +4082,6 @@
       const splash = document.getElementById('splashScreen');
       if (splash) splash.style.display = 'none';
 
-      // Captura referências que o Mercado Pago envia automaticamente na URL
       const refOrder = params.get('external_reference');
       const paymentId = params.get('payment_id') || params.get('collection_id');
       if (details) {
@@ -4058,7 +4099,6 @@
       if (retryBtn) retryBtn.classList.add('hidden');
 
       if (status === 'sucesso') {
-        // Limpa o carrinho após pagamento aprovado
         cart = [];
         localStorage.removeItem('progfolia_cart_2027');
         renderCartUI();
@@ -4075,7 +4115,6 @@
         confetti({ particleCount: 160, spread: 95, origin: { y: 0.55 } });
         showToast("Pagamento Aprovado!", "Seu pedido foi confirmado e o carrinho foi limpo.");
       } else if (status === 'pendente') {
-        // Limpa o carrinho para evitar pagamento duplicado enquanto o PIX/boleto compensa
         cart = [];
         localStorage.removeItem('progfolia_cart_2027');
         renderCartUI();
@@ -4091,7 +4130,6 @@
 
         showToast("Pagamento Pendente", "Aguardando confirmação do Mercado Pago.");
       } else {
-        // Mantém os itens no carrinho para o cliente tentar novamente com 1 clique
         card.className = "relative w-full max-w-md bg-trance-dark border-2 border-red-500/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl space-y-5";
         icon.className = "w-16 h-16 mx-auto rounded-full bg-red-500/20 border border-red-500/50 text-red-400 flex items-center justify-center text-3xl shadow-lg";
         icon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
@@ -4105,8 +4143,6 @@
       }
 
       if (modal) modal.classList.remove('hidden');
-
-      // Remove os parâmetros da URL para não reexibir o modal ao recarregar a página (F5)
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
@@ -4123,6 +4159,7 @@
         toggleCartDrawer(true);
       }
     }
+
     window.addEventListener('DOMContentLoaded', () => {
       checkMaintenanceGate();
       renderSecretAbadaSizeRows();
