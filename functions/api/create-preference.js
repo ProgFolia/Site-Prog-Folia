@@ -1,6 +1,6 @@
 /**
  * functions/api/create-preference.js
- * Cloudflare Pages Function - Integração Mercado Pago
+ * Cloudflare Pages Function - Integração Mercado Pago com Cálculo Seguro no Servidor
  */
 
 const corsHeaders = {
@@ -10,20 +10,80 @@ const corsHeaders = {
   'Content-Type': 'application/json'
 };
 
+// Tabela oficial de preços (única fonte de verdade para cobrança)
+const PRICING = {
+  FIRST_LOT_PRICE: 60,
+  SECOND_LOT_PRICE: 70,
+  FIRST_LOT_MAX_SALES: 50,
+  CUSTOM_SIZE_FEE: 10,
+  ABADA_KIT_ADDON_FEE: 18,
+  SALES_END_DATE: new Date('2026-12-25T23:59:59-03:00'),
+  STANDARD_SIZES: ['PP', 'P', 'M', 'G', 'GG', 'G1'],
+  ACCESSORIES: {
+    copo: { name: 'Copo Oficial Prog Folia', price: 15, tag: 'Edição 2027' },
+    tirante: { name: 'Tirante Oficial Prog Folia', price: 18, tag: 'Edição 2027' },
+    kit: { name: 'Kit Completo (Copo + Tirante + Porta Copo)', price: 25, tag: 'Combo Oficial' }
+  }
+};
+
+// Determina o preço vigente do abadá no servidor (1º ou 2º Lote)
+async function resolveAbadaLot(env) {
+  // Permite forçar o 2º lote manualmente via variável de ambiente (ABADA_LOT = "2")
+  if (String(env.ABADA_LOT || '').trim() === '2') {
+    return { lotName: '2º Lote', basePrice: PRICING.SECOND_LOT_PRICE, source: 'env' };
+  }
+
+  // Consulta automática na planilha se GOOGLE_SHEETS_URL estiver configurada na Cloudflare
+  const sheetsUrl = env.GOOGLE_SHEETS_URL || env.GOOGLE_SHEET_WEBHOOK_URL;
+  if (sheetsUrl && sheetsUrl.startsWith('http')) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const resp = await fetch(sheetsUrl, { method: 'GET', redirect: 'follow', signal: controller.signal });
+      clearTimeout(timeoutId);
+
+      if (resp.ok) {
+        const data = await resp.json();
+        const orders = Array.isArray(data.orders) ? data.orders : [];
+        const abadasVendidos = orders.reduce((sum, ord) => {
+          if (!Array.isArray(ord.items)) return sum;
+          return sum + ord.items.reduce((s, it) => {
+            return (!it.productType || it.productType === 'abada') ? s + (Number(it.quantity) || 0) : s;
+          }, 0);
+        }, 0);
+
+        if (abadasVendidos >= PRICING.FIRST_LOT_MAX_SALES) {
+          return { lotName: '2º Lote', basePrice: PRICING.SECOND_LOT_PRICE, source: 'sheets', abadasVendidos };
+        }
+        return { lotName: '1º Lote', basePrice: PRICING.FIRST_LOT_PRICE, source: 'sheets', abadasVendidos };
+      }
+    } catch (_) {
+      // Se a planilha demorar, segue com o preço padrão sem travar o checkout
+    }
+  }
+
+  return { lotName: '1º Lote', basePrice: PRICING.FIRST_LOT_PRICE, source: 'default' };
+}
+
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: corsHeaders });
 }
 
-// Rota GET de diagnóstico: abra /api/create-preference no navegador para testar
+// Rota GET de diagnóstico: abra /api/create-preference no navegador para conferir
 export async function onRequestGet(context) {
   const { env } = context;
   const mpConfigurado = Boolean(env.MP_ACCESS_TOKEN);
+  const lotInfo = await resolveAbadaLot(env);
 
   return new Response(JSON.stringify({
     status: 'online',
     mercado_pago_ativo: mpConfigurado,
+    preco_seguro_servidor: true,
+    lote_vigente: lotInfo.lotName,
+    valor_abada_base: lotInfo.basePrice,
+    origem_lote: lotInfo.source,
     mensagem: mpConfigurado
-      ? 'Configuração pronta para processar vendas.'
+      ? 'Configuração pronta com cálculo de preços blindado no servidor.'
       : 'Defina a variável MP_ACCESS_TOKEN nas configurações da Cloudflare.'
   }, null, 2), {
     status: 200,
@@ -31,7 +91,7 @@ export async function onRequestGet(context) {
   });
 }
 
-// Rota POST: Cria preferência no Mercado Pago
+// Rota POST: Recalcula preços oficiais e cria a preferência no Mercado Pago
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -43,23 +103,15 @@ export async function onRequestPost(context) {
       }), { status: 500, headers: corsHeaders });
     }
 
+    if (new Date() > PRICING.SALES_END_DATE) {
+      return new Response(JSON.stringify({
+        error: 'O prazo de pedidos online para a fabricação foi encerrado.'
+      }), { status: 400, headers: corsHeaders });
+    }
+
     const body = await request.json();
     const buyer = body.buyer || {};
-
-    // Normalização dos itens recebidos
-    let rawItems = [];
-    if (Array.isArray(body.items) && body.items.length > 0) {
-      rawItems = body.items;
-    } else if (Array.isArray(body.carrinho) && body.carrinho.length > 0) {
-      rawItems = body.carrinho;
-    } else if (body.title && (body.unitPrice || body.price || body.unit_price)) {
-      rawItems = [{
-        title: body.title,
-        unitPrice: Number(body.unitPrice ?? body.unit_price ?? body.price),
-        quantity: Number(body.quantity) || 1,
-        size: buyer.size || 'M'
-      }];
-    }
+    const rawItems = Array.isArray(body.items) ? body.items : [];
 
     if (rawItems.length === 0) {
       return new Response(JSON.stringify({
@@ -67,42 +119,81 @@ export async function onRequestPost(context) {
       }), { status: 400, headers: corsHeaders });
     }
 
-    // Formatação dos itens para o Mercado Pago (lendo unitPrice corretamente)
-    const mpItems = rawItems.map((item, idx) => {
-      const preco = Number(item.unitPrice ?? item.unit_price ?? item.price);
-      const quantidade = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const lotInfo = await resolveAbadaLot(env);
 
-      if (!Number.isFinite(preco) || preco <= 0) {
-        throw new Error(`Preço inválido no item ${idx + 1}.`);
+    // Recalcula cada item ignorando qualquer preço ou título enviado pelo navegador
+    const mpItems = rawItems.map((item, idx) => {
+      const quantity = parseInt(item.quantity, 10);
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+        throw new Error(`Quantidade inválida no item ${idx + 1}.`);
       }
 
-      const detalheTamanho = item.isCustom
-        ? `Sob Encomenda: ${item.customLabel || 'Personalizado'}`
-        : (item.size || buyer.size || '');
+      const productType = String(item.productType || 'abada').toLowerCase().trim();
 
-      const tituloBase = item.title || 'Abadá Prog Folia 2027';
-      const tituloFinal = detalheTamanho ? `${tituloBase} [${detalheTamanho}]` : tituloBase;
+      // 1. Acessórios oficiais (copo, tirante, kit avulso)
+      if (productType !== 'abada') {
+        const accessory = PRICING.ACCESSORIES[productType];
+        if (!accessory) {
+          throw new Error(`Produto inválido no item ${idx + 1}.`);
+        }
+
+        const titulo = `${accessory.name} [${accessory.tag}]`;
+        return {
+          id: productType,
+          title: titulo,
+          quantity: quantity,
+          unit_price: Number(accessory.price.toFixed(2)),
+          currency_id: 'BRL',
+          description: titulo
+        };
+      }
+
+      // 2. Abadá oficial (com opcionais de tamanho sob encomenda e Kit Prog Folia)
+      const isCustom = Boolean(item.isCustom);
+      const withKit = Boolean(item.withKit);
+
+      let unitPrice = lotInfo.basePrice;
+      if (isCustom) unitPrice += PRICING.CUSTOM_SIZE_FEE;
+      if (withKit) unitPrice += PRICING.ABADA_KIT_ADDON_FEE;
+
+      let detalheTamanho = '';
+      if (isCustom) {
+        const customText = String(item.customLabel || '').trim().slice(0, 60);
+        if (!customText) {
+          throw new Error(`Tamanho sob encomenda não informado no item ${idx + 1}.`);
+        }
+        detalheTamanho = `Sob Encomenda: ${customText}`;
+      } else {
+        const rawSize = String(item.size || 'M').toUpperCase().trim();
+        detalheTamanho = PRICING.STANDARD_SIZES.includes(rawSize) ? rawSize : 'M';
+      }
+
+      const tituloBase = withKit
+        ? `Abadá Prog Folia 2027 + Kit (${lotInfo.lotName})`
+        : `Abadá Prog Folia 2027 (${lotInfo.lotName})`;
+      const tituloFinal = `${tituloBase} [${detalheTamanho}]`;
 
       return {
+        id: withKit ? 'abada_kit' : 'abada',
         title: tituloFinal.slice(0, 250),
-        quantity: quantidade,
-        unit_price: Number(preco.toFixed(2)),
+        quantity: quantity,
+        unit_price: Number(unitPrice.toFixed(2)),
         currency_id: 'BRL',
-        description: item.description || tituloFinal
+        description: tituloFinal
       };
     });
 
     // Dados do comprador
     const payer = {
-      name: buyer.name || 'Folião Prog Folia',
-      email: buyer.email || 'contato@progfolia.com.br'
+      name: String(buyer.name || 'Folião Prog Folia').trim().slice(0, 120),
+      email: String(buyer.email || 'contato@progfolia.com.br').trim().slice(0, 120)
     };
 
     if (buyer.cpf) {
-      payer.identification = {
-        type: 'CPF',
-        number: String(buyer.cpf).replace(/\D/g, '')
-      };
+      const cpfLimpo = String(buyer.cpf).replace(/\D/g, '');
+      if (cpfLimpo.length === 11) {
+        payer.identification = { type: 'CPF', number: cpfLimpo };
+      }
     }
 
     if (buyer.phone) {
@@ -115,10 +206,8 @@ export async function onRequestPost(context) {
       }
     }
 
-    const url = new URL(request.url);
-    const origin = url.origin;
+    const origin = new URL(request.url).origin;
 
-    // Payload de criação da Preferência no Mercado Pago Checkout Pro
     const preferencePayload = {
       items: mpItems,
       payer: payer,
@@ -132,7 +221,6 @@ export async function onRequestPost(context) {
       external_reference: `PF-${Date.now()}`
     };
 
-    // Chamada à API do Mercado Pago
     const mpResponse = await fetch('https://api.mercadopago.com/checkout/preferences', {
       method: 'POST',
       headers: {
@@ -153,7 +241,8 @@ export async function onRequestPost(context) {
 
     return new Response(JSON.stringify({
       id: mpData.id,
-      init_point: mpData.init_point
+      init_point: mpData.init_point,
+      lote_aplicado: lotInfo.lotName
     }), {
       status: 200,
       headers: corsHeaders
@@ -161,10 +250,9 @@ export async function onRequestPost(context) {
 
   } catch (err) {
     return new Response(JSON.stringify({
-      error: 'Erro interno ao processar pedido.',
-      detalhes: err.message
+      error: err.message || 'Erro interno ao processar pedido.'
     }), {
-      status: 500,
+      status: 400,
       headers: corsHeaders
     });
   }
