@@ -657,7 +657,7 @@
         <!-- Banner Explicativo de Métodos -->
         <div class="p-3.5 rounded-xl bg-sky-950/40 border border-sky-500/30 flex items-center gap-3 text-[11px] text-sky-200">
           <i class="fa-solid fa-shield-halved text-sky-400 text-lg shrink-0"></i>
-          <span>Você poderá escolher livremente entre <strong>PIX à vista</strong> (com aprovação imediata) ou <strong>Cartão de Crédito em até 12x</strong>.</span>
+          <span>Você poderá escolher livremente entre <strong>PIX à vista</strong> (com aprovação imediata) ou <strong>Cartão de Crédito e Débito </strong>.</span>
         </div>
 
         <!-- Bloco de Diagnóstico ou Mensagem da API -->
@@ -2888,6 +2888,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            orderId: newOrder.id,
             buyer: { name, phone, email },
             items: cart
           }),
