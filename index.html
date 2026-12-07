@@ -121,6 +121,14 @@
       pointer-events: none !important;
       transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
+    /* Evita piscada da tela inicial antes do Tailwind e do JS carregarem */
+    #secretAbadaPage:not(.hidden) {
+      position: fixed;
+      inset: 0;
+      z-index: 100001;
+      background-color: #07040d;
+    }
   </style>
 </head>
 <body class="bg-trance-black text-gray-100 font-sans antialiased overflow-x-hidden selection:bg-trance-neonPink selection:text-white">
@@ -182,7 +190,7 @@
   <!-- ========================================================================= -->
   <!-- PÁGINA EXCLUSIVA DE CADASTRO DE ABADÁ -->
   <!-- ========================================================================= -->
-  <div id="secretAbadaPage" class="fixed inset-0 z-[100001] bg-trance-black flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto hidden">
+  <div id="secretAbadaPage" class="fixed inset-0 z-[100001] bg-trance-black flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
     <!-- Nebulosas Cósmicas de Fundo -->
     <div class="fixed -top-32 -left-32 w-96 h-96 bg-trance-neonCyan rounded-full blur-[180px] opacity-25 pointer-events-none animate-glow-pulse"></div>
     <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-trance-neonPink rounded-full blur-[180px] opacity-30 pointer-events-none animate-glow-pulse" style="animation-delay: 1.5s;"></div>
@@ -298,6 +306,12 @@
 
     </div>
   </div>
+  <script>
+    // Oculta imediatamente caso a sessão já tenha sido desbloqueada (evita flash)
+    if (sessionStorage.getItem('progfolia_gate_unlocked') === 'true') {
+      document.getElementById('secretAbadaPage').classList.add('hidden');
+    }
+  </script>
 
   <!-- ========================================================================= -->
   <!-- 0. TELA DE ABERTURA PSICODÉLICA (SPLASH SCREEN / PORTAL DE ENTRADA) -->
