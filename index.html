@@ -1971,6 +1971,41 @@
       </p>
     </div>
   </div>
+  <!-- ========================================================================= -->
+  <!-- MODAL DE RETORNO DO PAGAMENTO (MERCADO PAGO) -->
+  <!-- ========================================================================= -->
+  <div id="paymentReturnModal" class="fixed inset-0 z-[100020] bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div id="paymentReturnCard" class="relative w-full max-w-md bg-trance-dark border-2 border-trance-neonCyan/50 rounded-3xl p-6 sm:p-8 text-center shadow-2xl space-y-5">
+      <div id="paymentReturnIcon" class="w-16 h-16 mx-auto rounded-full bg-trance-neonCyan/20 border border-trance-neonCyan/50 text-trance-neonCyan flex items-center justify-center text-3xl shadow-lg">
+        <i class="fa-solid fa-check"></i>
+      </div>
+
+      <div class="space-y-2">
+        <span id="paymentReturnBadge" class="inline-block px-3 py-1 rounded-full bg-trance-neonCyan/15 border border-trance-neonCyan/40 text-trance-neonCyan font-psy font-bold text-[10px] uppercase tracking-widest">
+          Pagamento Confirmado
+        </span>
+        <h3 id="paymentReturnTitle" class="font-psy font-black text-xl sm:text-2xl text-white">
+          Pedido Aprovado!
+        </h3>
+        <p id="paymentReturnMessage" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+          Seu pagamento foi confirmado com sucesso.
+        </p>
+      </div>
+
+      <div id="paymentReturnDetails" class="hidden p-3.5 rounded-2xl bg-black/50 border border-white/10 text-xs font-mono text-gray-300 space-y-1"></div>
+
+      <div class="flex flex-col gap-2.5 pt-1">
+        <button type="button" id="paymentReturnRetryBtn" onclick="retryPaymentFromReturn()"
+                class="hidden w-full py-3.5 rounded-xl bg-gradient-to-r from-trance-neonPink via-trance-uvPurple to-trance-neonCyan text-white font-psy font-bold text-xs uppercase tracking-wider shadow-lg hover:scale-[1.01] transition-all">
+          Tentar Pagar Novamente
+        </button>
+        <button type="button" onclick="closePaymentReturnModal()"
+                class="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-psy font-bold text-xs uppercase tracking-wider transition-all">
+          Voltar para o Site
+        </button>
+      </div>
+    </div>
+  </div>
 <!-- ========================================================================= -->
   <!-- JAVASCRIPT: ENGINE DE ÁUDIO, ESTOQUE, SORTEIO & CHECKOUT MERCADO PAGO -->
   <!-- ========================================================================= -->
@@ -3984,7 +4019,110 @@
       btnIcon.className = "fa-solid fa-shirt";
       btnText.innerText = "CONFIRMAR CADASTRO DO ABADÁ";
     }
+  // =========================================================================
+  // RETORNO DO MERCADO PAGO (?pagamento=sucesso | pendente | erro)
+  // =========================================================================
+    function checkPaymentReturnStatus() {
+      const params = new URLSearchParams(window.location.search);
+      const status = (params.get('pagamento') || '').toLowerCase();
+      if (!status || !['sucesso', 'pendente', 'erro'].includes(status)) return;
 
+      const modal = document.getElementById('paymentReturnModal');
+      const card = document.getElementById('paymentReturnCard');
+      const icon = document.getElementById('paymentReturnIcon');
+      const badge = document.getElementById('paymentReturnBadge');
+      const title = document.getElementById('paymentReturnTitle');
+      const msg = document.getElementById('paymentReturnMessage');
+      const details = document.getElementById('paymentReturnDetails');
+      const retryBtn = document.getElementById('paymentReturnRetryBtn');
+
+      // Pula a Splash Screen para mostrar o aviso imediatamente
+      const splash = document.getElementById('splashScreen');
+      if (splash) splash.style.display = 'none';
+
+      // Captura referências que o Mercado Pago envia automaticamente na URL
+      const refOrder = params.get('external_reference');
+      const paymentId = params.get('payment_id') || params.get('collection_id');
+      if (details) {
+        let detailsHtml = '';
+        if (refOrder) detailsHtml += `<div><strong class="text-trance-neonCyan">Pedido:</strong> ${refOrder}</div>`;
+        if (paymentId && paymentId !== 'null') detailsHtml += `<div><strong class="text-trance-solarGold">Comprovante MP:</strong> #${paymentId}</div>`;
+        if (detailsHtml) {
+          details.innerHTML = detailsHtml;
+          details.classList.remove('hidden');
+        } else {
+          details.classList.add('hidden');
+        }
+      }
+
+      if (retryBtn) retryBtn.classList.add('hidden');
+
+      if (status === 'sucesso') {
+        // Limpa o carrinho após pagamento aprovado
+        cart = [];
+        localStorage.removeItem('progfolia_cart_2027');
+        renderCartUI();
+        renderStockBadges();
+
+        card.className = "relative w-full max-w-md bg-trance-dark border-2 border-trance-neonCyan/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl space-y-5 glow-cyan";
+        icon.className = "w-16 h-16 mx-auto rounded-full bg-trance-neonCyan/20 border border-trance-neonCyan/50 text-trance-neonCyan flex items-center justify-center text-3xl shadow-lg";
+        icon.innerHTML = '<i class="fa-solid fa-check"></i>';
+        badge.className = "inline-block px-3 py-1 rounded-full bg-trance-neonCyan/15 border border-trance-neonCyan/40 text-trance-neonCyan font-psy font-bold text-[10px] uppercase tracking-widest";
+        badge.innerText = "Pagamento Aprovado";
+        title.innerText = "Pedido Confirmado!";
+        msg.innerText = "Seu pagamento foi aprovado pelo Mercado Pago! Seu abadá está garantido e avisaremos pelo WhatsApp assim que ficar pronto para retirada. 🩵";
+
+        confetti({ particleCount: 160, spread: 95, origin: { y: 0.55 } });
+        showToast("Pagamento Aprovado!", "Seu pedido foi confirmado e o carrinho foi limpo.");
+      } else if (status === 'pendente') {
+        // Limpa o carrinho para evitar pagamento duplicado enquanto o PIX/boleto compensa
+        cart = [];
+        localStorage.removeItem('progfolia_cart_2027');
+        renderCartUI();
+        renderStockBadges();
+
+        card.className = "relative w-full max-w-md bg-trance-dark border-2 border-trance-solarGold/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl space-y-5";
+        icon.className = "w-16 h-16 mx-auto rounded-full bg-trance-solarGold/20 border border-trance-solarGold/50 text-trance-solarGold flex items-center justify-center text-3xl shadow-lg";
+        icon.innerHTML = '<i class="fa-solid fa-clock"></i>';
+        badge.className = "inline-block px-3 py-1 rounded-full bg-trance-solarGold/15 border border-trance-solarGold/40 text-trance-solarGold font-psy font-bold text-[10px] uppercase tracking-widest";
+        badge.innerText = "Pagamento Pendente";
+        title.innerText = "Aguardando Confirmação";
+        msg.innerText = "Recebemos seu pedido e estamos aguardando a confirmação do pagamento pelo Mercado Pago. Assim que compensar, seu status será atualizado automaticamente.";
+
+        showToast("Pagamento Pendente", "Aguardando confirmação do Mercado Pago.");
+      } else {
+        // Mantém os itens no carrinho para o cliente tentar novamente com 1 clique
+        card.className = "relative w-full max-w-md bg-trance-dark border-2 border-red-500/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl space-y-5";
+        icon.className = "w-16 h-16 mx-auto rounded-full bg-red-500/20 border border-red-500/50 text-red-400 flex items-center justify-center text-3xl shadow-lg";
+        icon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        badge.className = "inline-block px-3 py-1 rounded-full bg-red-500/15 border border-red-500/40 text-red-400 font-psy font-bold text-[10px] uppercase tracking-widest";
+        badge.innerText = "Pagamento Não Concluído";
+        title.innerText = "Ops! Algo deu errado";
+        msg.innerText = "O pagamento foi cancelado ou recusado. Seus itens continuam salvos no carrinho caso queira tentar novamente com outro método.";
+
+        if (retryBtn && cart.length > 0) retryBtn.classList.remove('hidden');
+        showToast("Pagamento Não Concluído", "Seus itens continuam no carrinho para nova tentativa.", false);
+      }
+
+      if (modal) modal.classList.remove('hidden');
+
+      // Remove os parâmetros da URL para não reexibir o modal ao recarregar a página (F5)
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    function closePaymentReturnModal() {
+      const modal = document.getElementById('paymentReturnModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function retryPaymentFromReturn() {
+      closePaymentReturnModal();
+      if (cart.length > 0) {
+        openCheckoutModal();
+      } else {
+        toggleCartDrawer(true);
+      }
+    }
     window.addEventListener('DOMContentLoaded', () => {
       checkMaintenanceGate();
       renderSecretAbadaSizeRows();
@@ -4007,6 +4145,7 @@
       initCountdown();
       renderStockBadges();
       renderCartUI();
+      checkPaymentReturnStatus();
       updateAdminVisibility();
       initCarnivalConfetti();
       checkUserRegistrationStatus();
