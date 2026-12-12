@@ -3532,6 +3532,7 @@
           const rawText = await resp.text();
           let parsed = null;
           try { parsed = JSON.parse(rawText); } catch (_) {}
+          mostrarConfirmacaoVipWhatsApp(registro);
 
           if (parsed && (parsed.status === 'success' || parsed.status === 'duplicate')) {
             sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-check mr-1"></i>Salvo na planilha (aba Cadastro VIP Abada)</div>`;
@@ -3728,5 +3729,41 @@
       initAbadaZoomEvents();
     });
   </script>
+  <script>
+  function mostrarConfirmacaoVipWhatsApp(cadastro) {
+    const qtd = Number(cadastro.quantidade || 1);
+    const total = (qtd * 50).toFixed(2).replace('.', ',');
+    const msg =
+      `Olá! Acabei de fazer meu cadastro VIP do Prog Folia 2027 e quero confirmar para receber meu link de pagamento.\n\n` +
+      `• Código: ${cadastro.id}\n` +
+      `• Nome: ${cadastro.nome}\n` +
+      `• Quantidade: ${qtd} abadá(s)\n` +
+      `• Tamanho(s): ${cadastro.tamanho}\n` +
+      `• Total: R$ ${total}`;
+
+    const urlWpp = 'https://wa.me/5527988138664?text=' + encodeURIComponent(msg);
+
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;';
+    overlay.innerHTML = `
+      <div style="max-width:440px;width:100%;background:#111118;border:2px solid #25D366;border-radius:16px;padding:28px;text-align:center;color:#fff;box-shadow:0 0 35px #25D36644;">
+        <div style="font-size:44px;margin-bottom:10px;">📲</div>
+        <h2 style="margin:0 0 10px;font-size:22px;color:#25D366;">Falta só 1 passo!</h2>
+        <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#e5e7eb;">
+          Seu pré-cadastro VIP foi registrado (e já enviamos o link de pagamento no seu e-mail).<br><br>
+          <strong>Confirme agora no nosso WhatsApp</strong> para validarmos seu pedido e enviarmos seu link de pagamento por lá também:
+        </p>
+        <a href="${urlWpp}" target="_blank" rel="noopener" style="display:inline-block;background:#25D366;color:#000;font-weight:800;text-decoration:none;border-radius:10px;padding:14px 24px;font-size:15px;margin-bottom:12px;">
+          Confirmar no WhatsApp
+        </a>
+        <br>
+        <button id="fecharConfirmacaoVip" style="background:transparent;color:#9ca3af;border:none;font-size:13px;cursor:pointer;margin-top:6px;">Fechar</button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.getElementById('fecharConfirmacaoVip').addEventListener('click', () => overlay.remove());
+  }
+</script>
 </body>
 </html>
