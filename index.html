@@ -1003,7 +1003,18 @@
                 <span>Aviso Importante Sobre Produção & Entrega</span>
               </div>
               <p class="text-xs text-gray-200 leading-relaxed font-medium">
-                Informamos que todos os pedidos serão feitos no dia <strong>26 de dezembro</strong>, pois os abadás levam cerca de <strong>30 dias</strong> para serem fabricados. Mas não se preocupem, assim que estiverem prontos entraremos em contato avisando que seu abadá está pronto para entrega ou retirada! 🩵
+                As vendas irão até às <strong>23:59 do dia 23 de dezembro</strong>, pois os abadás levam cerca de <strong>30 dias</strong> para serem fabricados. Assim que todos ficarem prontos entraremos em contato para marcar sua entrega ou retirada. 🩵
+              </p>
+            </div>
+
+            <!-- AVISO PARA CADASTRADOS NA PRÉ-VENDA VIP -->
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-trance-neonCyan/15 via-purple-900/30 to-trance-neonPink/15 border border-trance-neonCyan/40 backdrop-blur-md space-y-2 shadow-lg">
+              <div class="flex items-center gap-2 text-trance-neonCyan font-psy font-bold text-xs uppercase tracking-wider">
+                <i class="fa-solid fa-envelope-open-text text-sm text-trance-neonCyan animate-pulse"></i>
+                <span>Atenção: Cadastrados na Pré-Venda</span>
+              </div>
+              <p class="text-xs text-gray-200 leading-relaxed font-medium">
+                Para aqueles que se cadastraram no site na pré-venda, atentem-se aos <strong>prazos e informações enviadas via e-mail e WhatsApp</strong>, pois seu pedido só será efetivado mediante pagamento.
               </p>
             </div>
 
@@ -1105,10 +1116,10 @@
               </div>
 
               <div class="flex flex-col sm:flex-row gap-2.5">
-                <button onclick="addItemToCart()" 
+                <button id="btnAddAbadaToCart" onclick="addItemToCart()" 
                         class="flex-1 py-4 rounded-2xl font-psy font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-trance-neonPink via-trance-uvPurple to-trance-neonCyan text-white shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 glow-pink">
-                  <i class="fa-solid fa-cart-plus text-sm"></i>
-                  <span>ADICIONAR AO CARRINHO</span>
+                  <i id="btnAddAbadaIcon" class="fa-solid fa-cart-plus text-sm"></i>
+                  <span id="btnAddAbadaText">ADICIONAR AO CARRINHO</span>
                 </button>
 
                 <button onclick="toggleCartDrawer(true)" 
@@ -1844,7 +1855,7 @@
       FIRST_LOT_MAX_SALES: 50,
 
       // Data limite de pedidos para fabricação (Horário de Brasília GMT-3)
-      SALES_END_DATE: new Date('2026-12-25T23:59:59-03:00')
+      SALES_END_DATE: new Date('2026-12-23T23:59:59-03:00')
     };
 
     // =========================================================================
@@ -2378,18 +2389,38 @@
 
       document.getElementById('currentPriceDisplay').innerText = currentLot.price.toFixed(0);
       document.getElementById('lotLabelDisplay').innerText = currentLot.label;
-      document.getElementById('lotBadgeDisplay').innerText = currentLot.badge;
-      document.getElementById('nextLotInfoDisplay').innerText = currentLot.nextText;
-      document.getElementById('heroAbadaPrice').innerText = `GARANTIR ABADÁ • ${currentLot.name.toUpperCase()} (R$ ${currentLot.price.toFixed(0)})`;
+      document.getElementById('lotBadgeDisplay').innerText = currentLot.isClosed ? "🔒 VENDAS ENCERRADAS" : currentLot.badge;
+      document.getElementById('nextLotInfoDisplay').innerText = currentLot.isClosed ? "Prazo encerrado em 23/12 às 23:59" : currentLot.nextText;
+      document.getElementById('heroAbadaPrice').innerText = currentLot.isClosed
+        ? "VENDAS DE ABADÁS ENCERRADAS"
+        : `GARANTIR ABADÁ • ${currentLot.name.toUpperCase()} (R$ ${currentLot.price.toFixed(0)})`;
 
       const mobileLabelEl = document.getElementById('mobileMenuAbadaLabel');
       if (mobileLabelEl) {
-        mobileLabelEl.innerText = `Abadás Oficiais (${currentLot.name} R$ ${currentLot.price.toFixed(0)})`;
+        mobileLabelEl.innerText = currentLot.isClosed
+          ? "Abadás Oficiais (Encerrado)"
+          : `Abadás Oficiais (${currentLot.name} R$ ${currentLot.price.toFixed(0)})`;
       }
 
       const publicBadgeEl = document.getElementById('publicLotBadgeText');
       if (publicBadgeEl) {
-        publicBadgeEl.innerText = currentLot.isClosed ? "Pedidos Encerrados" : `${currentLot.name} Aberto`;
+        publicBadgeEl.innerText = currentLot.isClosed ? "Vendas Encerradas" : `${currentLot.name} Aberto`;
+      }
+
+      const addBtn = document.getElementById('btnAddAbadaToCart');
+      const addBtnIcon = document.getElementById('btnAddAbadaIcon');
+      const addBtnText = document.getElementById('btnAddAbadaText');
+      if (addBtn) {
+        addBtn.disabled = currentLot.isClosed;
+        if (currentLot.isClosed) {
+          addBtn.className = "flex-1 py-4 rounded-2xl font-psy font-bold text-xs uppercase tracking-wider bg-gray-700/80 text-gray-300 border border-white/10 cursor-not-allowed flex items-center justify-center gap-2";
+          if (addBtnIcon) addBtnIcon.className = "fa-solid fa-lock text-sm";
+          if (addBtnText) addBtnText.innerText = "VENDAS ENCERRADAS";
+        } else {
+          addBtn.className = "flex-1 py-4 rounded-2xl font-psy font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-trance-neonPink via-trance-uvPurple to-trance-neonCyan text-white shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 glow-pink";
+          if (addBtnIcon) addBtnIcon.className = "fa-solid fa-cart-plus text-sm";
+          if (addBtnText) addBtnText.innerText = "ADICIONAR AO CARRINHO";
+        }
       }
 
       const sectionTitleEl = document.getElementById('abadaSectionTitle');
@@ -2411,6 +2442,11 @@
     }
 
     function addItemToCart() {
+      if (getCurrentLot().isClosed) {
+        showToast("Vendas Encerradas", "O prazo para compra de abadás encerrou em 23/12 às 23:59.", false);
+        updatePriceDisplay();
+        return;
+      }
       let customLabel = "";
       if (isCustomSize) {
         customLabel = document.getElementById('customSizeInput').value.trim();
@@ -2588,8 +2624,17 @@
       showToast("Carrinho Limpo", "Todos os itens foram removidos.");
     }
 
+    function hasAbadaInCart() {
+      return cart.some(item => !item.productType || item.productType === 'abada');
+    }
+
     function checkoutCart() {
       if (cart.length === 0) return;
+      if (getCurrentLot().isClosed && hasAbadaInCart()) {
+        showToast("Vendas de Abadás Encerradas", "O prazo encerrou em 23/12 às 23:59. Remova o abadá do carrinho para finalizar outros itens.", false);
+        updatePriceDisplay();
+        return;
+      }
       openCheckoutModal();
     }
 
@@ -2643,6 +2688,13 @@
     // =========================================================================
     async function handleProceedPayment(event) {
       event.preventDefault();
+
+      if (getCurrentLot().isClosed && hasAbadaInCart()) {
+        showToast("Vendas de Abadás Encerradas", "O prazo encerrou em 23/12 às 23:59. Não é mais possível concluir pedidos de abadá.", false);
+        closeCheckoutModal();
+        updatePriceDisplay();
+        return;
+      }
 
       const btn = document.getElementById('btnMainCheckout');
       if (btn && btn.disabled) return;
@@ -3667,6 +3719,7 @@
 
       initCountdown();
       renderStockBadges();
+      setInterval(updatePriceDisplay, 30000);
       renderCartUI();
       checkPaymentReturnStatus();
       updateAdminVisibility();
