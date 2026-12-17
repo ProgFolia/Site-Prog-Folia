@@ -190,7 +190,7 @@
   <!-- ========================================================================= -->
   <!-- PÁGINA EXCLUSIVA DE CADASTRO DE ABADÁ -->
   <!-- ========================================================================= -->
-  <div id="secretAbadaPage" class="fixed inset-0 z-[100001] bg-trance-black flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+  <div id="secretAbadaPage" class="hidden fixed inset-0 z-[100001] bg-trance-black flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
     <!-- Nebulosas Cósmicas de Fundo -->
     <div class="fixed -top-32 -left-32 w-96 h-96 bg-trance-neonCyan rounded-full blur-[180px] opacity-25 pointer-events-none animate-glow-pulse"></div>
     <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-trance-neonPink rounded-full blur-[180px] opacity-30 pointer-events-none animate-glow-pulse" style="animation-delay: 1.5s;"></div>
@@ -719,19 +719,19 @@
           </div>
           <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-lg mx-auto">
             <div class="bg-trance-card border border-trance-neonCyan/30 rounded-2xl p-3 sm:p-4 text-center backdrop-blur-md glow-cyan">
-              <span id="countdownDays" class="block font-psy font-black text-2xl sm:text-4xl md:text-5xl text-trance-neonCyan">--</span>
+              <span id="countdownDays" class="block font-psy font-black text-2xl sm:text-4xl md:text-5xl text-trance-neonCyan">00</span>
               <span class="text-[10px] sm:text-xs font-bold uppercase text-gray-400 tracking-wider">Dias</span>
             </div>
             <div class="bg-trance-card border border-trance-neonPink/30 rounded-2xl p-3 sm:p-4 text-center backdrop-blur-md glow-pink">
-              <span id="countdownHours" class="block font-psy font-black text-2xl sm:text-4xl md:text-5xl text-trance-neonPink">--</span>
+              <span id="countdownHours" class="block font-psy font-black text-2xl sm:text-4xl md:text-5xl text-trance-neonPink">00</span>
               <span class="text-[10px] sm:text-xs font-bold uppercase text-gray-400 tracking-wider">Horas</span>
             </div>
             <div class="bg-trance-card border border-trance-uvPurple/40 rounded-2xl p-3 sm:p-4 text-center backdrop-blur-md glow-purple">
-              <span id="countdownMinutes" class="block font-psy font-black text-2xl sm:text-4xl md:text-5xl text-purple-300">--</span>
+              <span id="countdownMinutes" class="block font-psy font-black text-2xl sm:text-4xl md:text-5xl text-purple-300">00</span>
               <span class="text-[10px] sm:text-xs font-bold uppercase text-gray-400 tracking-wider">Minutos</span>
             </div>
             <div class="bg-trance-card border border-trance-solarGold/30 rounded-2xl p-3 sm:p-4 text-center backdrop-blur-md">
-              <span id="countdownSeconds" class="block font-psy font-black text-2xl sm:text-4xl md:text-5xl text-trance-solarGold">--</span>
+              <span id="countdownSeconds" class="block font-psy font-black text-2xl sm:text-4xl md:text-5xl text-trance-solarGold">00</span>
               <span class="text-[10px] sm:text-xs font-bold uppercase text-gray-400 tracking-wider">Segundos</span>
             </div>
           </div>
@@ -2962,42 +2962,17 @@
     }
 
     // =========================================================================
-    // CONTAGEM REGRESSIVA OFICIAL (08/02/2027 ÀS 08:00H)
+    // CONTAGEM REGRESSIVA OFICIAL (ZERADA ATÉ A DIVULGAÇÃO DA DATA)
     // =========================================================================
     function initCountdown() {
-      const targetDate = new Date('2027-02-08T08:00:00-03:00').getTime();
-
-      function updateTimer() {
-        const now = new Date().getTime();
-        const distance = targetDate - now;
-
-        const daysEl = document.getElementById('countdownDays');
-        const hoursEl = document.getElementById('countdownHours');
-        const minsEl = document.getElementById('countdownMinutes');
-        const secsEl = document.getElementById('countdownSeconds');
-        if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
-
-        if (distance <= 0) {
-          daysEl.innerText = "00";
-          hoursEl.innerText = "00";
-          minsEl.innerText = "00";
-          secsEl.innerText = "00";
-          return;
-        }
-
-        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-        daysEl.innerText = String(days).padStart(2, '0');
-        hoursEl.innerText = String(hours).padStart(2, '0');
-        minsEl.innerText = String(minutes).padStart(2, '0');
-        secsEl.innerText = String(seconds).padStart(2, '0');
-      }
-
-      updateTimer();
-      setInterval(updateTimer, 1000);
+      const daysEl = document.getElementById('countdownDays');
+      const hoursEl = document.getElementById('countdownHours');
+      const minsEl = document.getElementById('countdownMinutes');
+      const secsEl = document.getElementById('countdownSeconds');
+      if (daysEl) daysEl.innerText = "00";
+      if (hoursEl) hoursEl.innerText = "00";
+      if (minsEl) minsEl.innerText = "00";
+      if (secsEl) secsEl.innerText = "00";
     }
 
     // =========================================================================
@@ -3531,7 +3506,6 @@
           const rawText = await resp.text();
           let parsed = null;
           try { parsed = JSON.parse(rawText); } catch (_) {}
-          mostrarConfirmacaoVipWhatsApp(registro);
 
           if (parsed && (parsed.status === 'success' || parsed.status === 'duplicate')) {
             sheetSyncStatusHtml = `<div class="pt-1.5 mt-1.5 border-t border-white/10 text-[11px] text-green-400"><i class="fa-solid fa-cloud-check mr-1"></i>Salvo na planilha (aba Cadastro VIP Abada)</div>`;
@@ -3729,41 +3703,5 @@
       initAbadaZoomEvents();
     });
   </script>
-  <script>
-  function mostrarConfirmacaoVipWhatsApp(cadastro) {
-    const qtd = Number(cadastro.quantidade || 1);
-    const total = (qtd * 50).toFixed(2).replace('.', ',');
-    const msg =
-      `Olá! Acabei de fazer meu cadastro VIP do Prog Folia 2027 e quero confirmar para receber meu link de pagamento.\n\n` +
-      `• Código: ${cadastro.id}\n` +
-      `• Nome: ${cadastro.nome}\n` +
-      `• Quantidade: ${qtd} abadá(s)\n` +
-      `• Tamanho(s): ${cadastro.tamanho}\n` +
-      `• Total: R$ ${total}`;
-
-    const urlWpp = 'https://wa.me/5527988138664?text=' + encodeURIComponent(msg);
-
-    const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;';
-    overlay.innerHTML = `
-      <div style="max-width:440px;width:100%;background:#111118;border:2px solid #25D366;border-radius:16px;padding:28px;text-align:center;color:#fff;box-shadow:0 0 35px #25D36644;">
-        <div style="font-size:44px;margin-bottom:10px;">📲</div>
-        <h2 style="margin:0 0 10px;font-size:22px;color:#25D366;">Falta só 1 passo!</h2>
-        <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#e5e7eb;">
-          Seu pré-cadastro VIP foi registrado (e já enviamos o link de pagamento no seu e-mail).<br><br>
-          <strong>Confirme agora no nosso WhatsApp</strong> para validarmos seu pedido e enviarmos seu link de pagamento por lá também:
-        </p>
-        <a href="${urlWpp}" target="_blank" rel="noopener" style="display:inline-block;background:#25D366;color:#000;font-weight:800;text-decoration:none;border-radius:10px;padding:14px 24px;font-size:15px;margin-bottom:12px;">
-          Confirmar no WhatsApp
-        </a>
-        <br>
-        <button id="fecharConfirmacaoVip" style="background:transparent;color:#9ca3af;border:none;font-size:13px;cursor:pointer;margin-top:6px;">Fechar</button>
-      </div>
-    `;
-
-    document.body.appendChild(overlay);
-    document.getElementById('fecharConfirmacaoVip').addEventListener('click', () => overlay.remove());
-  }
-</script>
 </body>
 </html>
